@@ -12,37 +12,10 @@ import { sitePath } from '../utils/site-path';
 
 <Base>
   <Hero />
-  <section class="search-band" id="search" aria-labelledby="search-title">
-    <div class="wrap search-band-inner">
-      <div>
-        <h2 id="search-title">Найдите свой подарок</h2>
-        <p>Поиск по торговым точкам, товарам и услугам.</p>
-      </div>
-      <form
-        class="quick-search"
-        role="search"
-        aria-label="Быстрый поиск по ярмарке"
-        action={sitePath('/catalog/')}
-        method="get"
-      >
-        <label class="sr-only" for="quick-query">Что вы ищете?</label>
-        <span class="input-shell"
-          ><span class="magnifier" aria-hidden="true"></span><input
-            id="quick-query"
-            type="search"
-            name="q"
-            placeholder="Например, ёлочные игрушки"
-            autocomplete="off"
-          /></span
-        >
-        <button type="submit" class="button button-primary"
-          >Найти <span class="arrow" aria-hidden="true"></span></button
-        >
-      </form>
-    </div>
-  </section>
+  <div class="search-band" id="search">
+    <Catalog heading="Найдите свой подарок" />
+  </div>
   <Discover />
-  <Catalog heading="Участники ярмарки" />
   <div class="map-band">
     <FairMap />
   </div>
@@ -51,7 +24,7 @@ import { sitePath } from '../utils/site-path';
       <h2 id="photos-title">Атмосфера ярмарки</h2>
       <p>Фотографии из Галереи</p>
     </div>
-    <Gallery photos={photos} label="Фотографии ярмарки" />
+    <Gallery photos={photos} label="Фотографии ярмарки" compact />
   </section>
   <section class="section wrap visit" id="visit" aria-labelledby="visit-title">
     <h2 id="visit-title">Спланируйте визит</h2>
@@ -60,13 +33,15 @@ import { sitePath } from '../utils/site-path';
         <h3>Где проходит</h3><p>
           {fair.venue}<br />{fair.city}, {fair.address}
         </p><a class="text-link" href={sitePath('/#directions')}
-          >Как добраться <span class="arrow" aria-hidden="true"></span></a>
+          >Как добраться <span class="arrow" aria-hidden="true"></span></a
+        >
       </article>
       <article>
         <h3>Ориентиры</h3><p>Метро «{fair.metro}»</p>{
           fair.floor && <p>{fair.floor}</p>
         }<a class="text-link" href={sitePath('/map/')}
-          >Схема ярмарки <span class="arrow" aria-hidden="true"></span></a>
+          >Схема ярмарки <span class="arrow" aria-hidden="true"></span></a
+        >
       </article>
       <article>
         <h3>Время посещения</h3>{fair.dates && <p>{fair.dates}</p>}{
@@ -80,7 +55,8 @@ import { sitePath } from '../utils/site-path';
           href="https://galeria.spb.ru/contacts/"
           target="_blank"
           rel="noopener noreferrer"
-          >Контакты ТРЦ <span aria-hidden="true">↗</span></a>
+          >Контакты ТРЦ <span aria-hidden="true">↗</span></a
+        >
       </article>
     </div>
   </section>

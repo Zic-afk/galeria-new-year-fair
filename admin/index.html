@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Управление ярмаркой</title>
+    <link rel="stylesheet" href="/admin/style.css" />
+    <script type="module" src="/admin/app.js"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <a class="brand" href="/">Галерея</a><span>Управление ярмаркой</span>
+      </div>
+      <nav>
+        <a href="/" target="_blank" rel="noopener">Открыть сайт ↗</a
+        ><button type="button" id="logout" hidden>Выйти</button>
+      </nav>
+    </header>
+    <main>
+      <section id="login" class="login" hidden>
+        <h1>Вход в админку</h1>
+        <p>Введите пароль, выданный администратором сервера.</p>
+        <form id="login-form">
+          <label
+            >Пароль<input
+              name="password"
+              type="password"
+              autocomplete="current-password"
+              required /></label
+          ><button class="primary">Войти</button>
+        </form>
+        <p id="login-status" role="status"></p>
+      </section>
+      <section id="workspace" hidden>
+        <div class="page-head">
+          <div>
+            <h1>Торговые точки</h1>
+            <p id="counts"></p>
+          </div>
+          <span class="legend"><i></i> Опубликовано <i></i> Черновик</span>
+        </div>
+        <div class="layout">
+          <aside class="sidebar">
+            <label for="point-search">Номер или название</label
+            ><input
+              id="point-search"
+              type="search"
+              placeholder="Например, 20"
+            />
+            <div id="point-list" aria-label="Торговые точки"></div>
+          </aside>
+          <section class="editor">
+            <div class="editor-head">
+              <div>
+                <h2 id="point-title">Точка №1</h2>
+                <p id="point-status"></p>
+              </div>
+              <a
+                id="map-link"
+                href="/map/?point=1"
+                target="_blank"
+                rel="noopener"
+                >На карте ↗</a
+              >
+            </div>
+            <form id="edit-form">
+              <label
+                >Название точки<input
+                  name="name"
+                  maxlength="120"
+                  required
+                  placeholder="Название продавца или услуги"
+              /></label>
+              <label
+                >Категория<input
+                  name="category"
+                  list="category-options"
+                  maxlength="80"
+                  required
+                  placeholder="Например, сувениры" /><datalist
+                  id="category-options"
+                ></datalist
+              ></label>
+              <label
+                >Краткое описание (необязательно)<input
+                  name="shortDescription"
+                  maxlength="240"
+                  placeholder="Что можно найти у продавца"
+              /></label>
+              <label
+                >Полное описание<textarea
+                  name="description"
+                  rows="5"
+                  maxlength="6000"
+                  required
+                  placeholder="Ассортимент, особенности и полезная информация"
+                ></textarea>
+              </label>
+              <label
+                >Ключевые слова<textarea
+                  name="keywords"
+                  rows="3"
+                  placeholder="шары, ёлочные украшения, игрушки, подарок"
+                ></textarea
+                ><small
+                  >Разделяйте ключевые слова запятыми или переносами строк.
+                  Указывайте только то, что есть у продавца.</small
+                ></label
+              >
+              <fieldset>
+                <legend>Фотографии</legend>
+                <p class="muted">
+                  До 8 фотографий. JPEG, PNG, WebP, AVIF. До 8 МБ на файл,
+                  суммарно до 20 МБ новых фото.
+                </p>
+                <div id="photos" class="photos"></div>
+                <label class="upload"
+                  >Добавить фотографии<input
+                    type="file"
+                    id="files"
+                    accept="image/jpeg,image/png,image/webp,image/avif"
+                    multiple
+                /></label>
+              </fieldset>
+              <label class="publish"
+                ><input type="checkbox" name="published" /><span
+                  ><strong>Опубликовать на сайте</strong
+                  ><small
+                    >Если выключено, карточка останется черновиком и не появится
+                    в публичном каталоге.</small
+                  ></span
+                ></label
+              >
+              <div class="actions">
+                <button type="submit" class="primary" id="save">
+                  Сохранить</button
+                ><button type="button" id="remove" class="danger" hidden>
+                  Удалить карточку
+                </button>
+              </div>
+              <p id="status" role="status" aria-live="polite"></p>
+            </form>
+          </section>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

@@ -6,6 +6,8 @@
     ".test-dist",
     "artifacts",
     "playwright-report",
-    "test-results"
+    "test-results",
+    ".fair-builds",
+    ".fair-data"
   ]
 }

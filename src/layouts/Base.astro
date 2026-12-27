@@ -5,7 +5,6 @@ import { sitePath } from '../utils/site-path';
 const { title = fair.name } = Astro.props;
 const nav = [
   ['/catalog/', 'Каталог'],
-  ['/#categories', 'Ассортимент'],
   ['/map/', 'Карта ярмарки'],
   ['/#photos', 'Фотографии'],
   ['/#directions', 'Как добраться'],
@@ -43,7 +42,7 @@ const nav = [
         </nav>
         <a
           class="header-search"
-          href={sitePath('/catalog/')}
+          href={sitePath('/#search')}
           aria-label="Поиск по каталогу"
           ><span class="magnifier" aria-hidden="true"></span></a
         >

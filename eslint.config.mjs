@@ -12,6 +12,8 @@ export default ts.config(
       'test-results/**',
       '.test-dist/**',
       'artifacts/**',
+      '.fair-builds/**',
+      '.fair-data/**',
     ],
   },
   js.configs.recommended,

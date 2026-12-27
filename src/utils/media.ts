@@ -7,7 +7,7 @@ const existing = (path: string) =>
     resolve(
       process.env.FAIR_TEST_FIXTURES === '1'
         ? 'tests/fixtures/public'
-        : 'public',
+        : (process.env.FAIR_PUBLIC_DIR ?? 'public'),
       path.slice(1),
     ),
   );

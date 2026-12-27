@@ -179,12 +179,134 @@ test('в опубликованной сборке отсутствуют стр
   request,
 }) => {
   await page.goto('http://127.0.0.1:4321/catalog/');
+  await expect(page.locator('[data-shop]')).toHaveCount(0);
   await expect(
     page.getByRole('heading', { name: 'Каталог пока пуст' }),
   ).toBeVisible();
-  await expect(page.locator('[data-shop]')).toHaveCount(0);
+  await page.goto('http://127.0.0.1:4321/map/?point=20');
+  await expect(page.locator('[data-point="20"]')).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await expect(page.locator('[data-detail-title]')).toContainText('Точка № 20');
+  await expect(page.locator('[data-detail-link]')).toBeHidden();
+  expect((await request.get('http://127.0.0.1:4321/shops/20/')).status()).toBe(
+    404,
+  );
+  const plan = page.locator('.floor-plan image.map-background');
+  await expect(plan).toHaveCount(1);
+  await expect(plan).toHaveAttribute('width', '1280');
+  await expect(plan).toHaveAttribute('height', '592');
+  const image = new URL((await plan.getAttribute('href'))!, page.url()).href;
+  expect((await request.get(image)).ok()).toBeTruthy();
   expect((await request.get('http://127.0.0.1:4321/shops/1/')).status()).toBe(
     404,
   );
   expect((await request.get('/shops/2/')).status()).toBe(404);
+});
+
+test('мобильная главная: единый поиск и обзор всей схемы', async ({ page }) => {
+  for (const width of [320, 375, 390, 430, 768]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto('http://127.0.0.1:4321/');
+    const map = page.locator('#fair-map .map-viewport');
+    const svg = map.locator('.floor-plan');
+    await expect(map.locator('[data-point]')).toHaveCount(74);
+    await expect(map.locator('.map-background')).toHaveCount(1);
+    const viewport = await map.boundingBox();
+    const plan = await svg.boundingBox();
+    expect(viewport).not.toBeNull();
+    expect(plan).not.toBeNull();
+    expect(plan!.width).toBeLessThanOrEqual(viewport!.width + 1);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(width);
+    await expect(
+      page.getByRole('searchbox', {
+        name: 'Магазин, товар, услуга или номер точки',
+      }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole('searchbox', { name: 'Поиск на карте' }),
+    ).toHaveCount(0);
+    const section = page.locator('#photos');
+    const heading = section.getByRole('heading', { name: 'Атмосфера ярмарки' });
+    expect(
+      Math.abs(
+        (await heading.boundingBox())!.x - (await section.boundingBox())!.x,
+      ),
+    ).toBeLessThan(2);
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('http://127.0.0.1:4321/');
+  const search = page.getByRole('searchbox', {
+    name: 'Магазин, товар, услуга или номер точки',
+  });
+  await search.fill('74');
+  await expect(page.getByRole('heading', { name: 'Точка № 74' })).toBeVisible();
+  await page.getByRole('button', { name: 'Найти', exact: true }).click();
+  await expect(page).toHaveURL('http://127.0.0.1:4321/');
+  await page.getByRole('link', { name: 'Показать точку на карте' }).click();
+  await expect(page.locator('[data-point="74"]')).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await expect(
+    page.getByText('Информация о продавце пока недоступна.'),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Сбросить масштаб' }).click();
+  const map = page.locator('.map-viewport');
+  expect((await map.locator('svg').boundingBox())!.width).toBeLessThanOrEqual(
+    (await map.boundingBox())!.width + 1,
+  );
+});
+
+test('каталог показывает номерные точки, галерея раскрывается', async ({
+  page,
+}) => {
+  const origin = 'http://127.0.0.1:4321';
+  await page.goto(origin + '/catalog/');
+  await expect(page.locator('.point-directory a')).toHaveCount(74);
+  await expect(page.getByLabel('Категория')).toBeHidden();
+  await page.goto(origin + '/#photos');
+  const gallery = page.locator('#photos');
+  const total = await gallery.locator('[data-photo]').count();
+  if (total > 5) {
+    await expect(gallery.locator('[data-photo]:visible')).toHaveCount(5);
+    await gallery.getByRole('button', { name: /Все фотографии/ }).click();
+    await expect(gallery.locator('[data-photo]:visible')).toHaveCount(total);
+    await gallery.getByRole('button', { name: 'Свернуть фотографии' }).click();
+    await expect(gallery.locator('[data-photo]:visible')).toHaveCount(5);
+  }
+});
+
+test('сенсорная карта: касание точки приближает реальную схему', async ({
+  browser,
+  browserName,
+}) => {
+  test.skip(browserName === 'firefox', 'Firefox не поддерживает isMobile');
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+  });
+  try {
+    const page = await context.newPage();
+    await page.goto('http://127.0.0.1:4321/map/');
+    const svg = page.locator('.floor-plan');
+    const before = (await svg.boundingBox())!.width;
+    await page.locator('[data-point="20"]').tap();
+    await expect(page.locator('[data-point="20"]')).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect((await svg.boundingBox())!.width).toBeGreaterThan(before * 2);
+    await expect(page.locator('[data-detail-title]')).toContainText(
+      'Точка № 20',
+    );
+    await page.getByRole('button', { name: 'Сбросить масштаб' }).tap();
+    expect((await svg.boundingBox())!.width).toBeCloseTo(before, 0);
+  } finally {
+    await context.close();
+  }
 });

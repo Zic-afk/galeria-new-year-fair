@@ -23,3 +23,6 @@ audit-production.json
 
 # Logs
 *.log
+.fair-data/
+
+.fair-builds/

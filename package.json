@@ -17,7 +17,8 @@
     "test:e2e": "playwright test",
     "test:lighthouse": "node scripts/lighthouse.mjs",
     "images:import": "node scripts/import-images.mjs",
-    "test:e2e:edge": "playwright test --config playwright.edge.config.ts"
+    "test:e2e:edge": "playwright test --config playwright.edge.config.ts",
+    "server": "node scripts/server.mjs"
   },
   "dependencies": {
     "astro": "7.5.3",
