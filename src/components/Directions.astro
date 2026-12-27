@@ -7,17 +7,19 @@ location.searchParams.set('ll', fair.longitude + ',' + fair.latitude);
 location.searchParams.set('pt', fair.longitude + ',' + fair.latitude + ',pm2rdm');
 location.searchParams.set('z', '16');
 ---
-<section class="section wrap directions" id="directions" aria-labelledby="directions-title">
-  <div>
-    <h2 id="directions-title">Как добраться</h2>
-    <address><strong>{fair.venue}</strong><br />{fair.city}, {fair.address}</address>
-    <p>Метро «{fair.metro}»</p>
-    <a class="button button-primary" href={route.href} target="_blank" rel="noopener noreferrer">Построить маршрут <span aria-hidden="true">↗</span></a>
+<section class="section wrap" id="directions" aria-labelledby="directions-title">
+  <h2 id="directions-title">Как добраться</h2>
+  <div class="directions">
+    <div class="directions-address">
+      <address><strong>{fair.venue}</strong><br />{fair.city}, {fair.address}</address>
+      <p>Метро «{fair.metro}»</p>
+      <a class="button button-primary" href={route.href} target="_blank" rel="noopener noreferrer">Построить маршрут <span aria-hidden="true">↗</span></a>
+    </div>
+    <details class="external-map" data-external-map>
+      <summary>Открыть Яндекс Карту</summary>
+      <iframe title="ТРЦ Галерея на Яндекс Картах" data-src={location.href} referrerpolicy="no-referrer" loading="lazy"></iframe>
+    </details>
   </div>
-  <details class="external-map" data-external-map>
-    <summary>Открыть Яндекс Карту</summary>
-    <iframe title="ТРЦ Галерея на Яндекс Картах" data-src={location.href} referrerpolicy="no-referrer" loading="lazy"></iframe>
-  </details>
 </section>
 <script>
   const map = document.querySelector<HTMLDetailsElement>('[data-external-map]');

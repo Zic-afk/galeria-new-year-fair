@@ -12,7 +12,7 @@ const available = photos.filter(({ path }) => media(path));
       <div class:list={["photo-grid", { "photo-pair": available.length === 2, "photo-single": available.length === 1 }]}>
         {available.map((photo, index) => (
           <button type="button" class="photo-frame" data-photo={index} aria-label={'Открыть фотографию. ' + photo.alt}>
-            <Image {...photo} />
+            <span class="photo-print"><Image {...photo} /></span>
           </button>
         ))}
       </div>
@@ -29,7 +29,7 @@ const available = photos.filter(({ path }) => media(path));
       </dialog>
     </>
   ) : (
-    <div class="photo-empty"><span class="star" aria-hidden="true"></span><p>Фотографии пока недоступны</p></div>
+    <div class="photo-empty"><p>Фотографии пока недоступны</p></div>
   )}
 </fair-gallery>
 <script>

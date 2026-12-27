@@ -23,7 +23,7 @@ const nav = [
     <a class="skip" href="#main">К содержанию</a>
     <header class="masthead">
       <div class="wrap masthead-inner">
-        <a href={sitePath('/')} class="wordmark"><span class="star" aria-hidden="true"></span><span>Галерея<small>Новогодняя ярмарка</small></span></a>
+        <a href={sitePath('/')} class="wordmark"><span class="wordmark-mark" aria-hidden="true"></span><span>Галерея<small>Новогодняя ярмарка</small></span></a>
         <nav aria-label="Основная навигация">
           {nav.map(([href, label]) => <a href={sitePath(href)} aria-current={Astro.url.pathname === sitePath(href) ? 'page' : undefined}>{label}</a>)}
         </nav>
@@ -32,7 +32,7 @@ const nav = [
     <main id="main"><slot /></main>
     <footer class="footer">
       <div class="wrap footer-inner">
-        <a href={sitePath('/')} class="wordmark"><span class="star" aria-hidden="true"></span><span>Галерея<small>Новогодняя ярмарка</small></span></a>
+        <a href={sitePath('/')} class="wordmark"><span class="wordmark-mark" aria-hidden="true"></span><span>Галерея<small>Новогодняя ярмарка</small></span></a>
         <p>{fair.city}<br />{fair.address}</p>
         <a href={sitePath('/#directions')}>Как добраться <span aria-hidden="true">↗</span></a>
       </div>

@@ -7,5 +7,5 @@ const asset = path && media(path);
 {asset ? (
   <img src={asset.path} srcset={asset.srcset} sizes={asset.srcset ? sizes : undefined} alt={alt} loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : undefined} decoding="async" />
 ) : (
-  <div class="missing-image"><span class="star" aria-hidden="true"></span><span>Фотография пока недоступна</span></div>
+  <div class="missing-image"><span>Фото пока нет</span></div>
 )}

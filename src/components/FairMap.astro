@@ -3,6 +3,7 @@ import { layout, points, shops, categories, categoryName, searchShops } from '..
 interface Props { standalone?: boolean }
 const { standalone = false } = Astro.props;
 const Heading = standalone ? 'h1' : 'h2';
+const Subheading = standalone ? 'h2' : 'h3';
 ---
 <section class="section wrap" id="fair-map" aria-labelledby="map-title">
   <div class="section-head">
@@ -38,7 +39,7 @@ const Heading = standalone ? 'h1' : 'h2';
     </div>
     <p class="map-status" role="status" data-map-status></p>
     <div class="map-detail" data-detail>
-      <h3 data-detail-title>Выберите торговую точку</h3>
+      <Subheading data-detail-title>Выберите торговую точку</Subheading>
       <p data-detail-copy>Нажмите на номер или воспользуйтесь поиском.</p>
       <a class="text-link" data-detail-link hidden>Открыть страницу магазина <span aria-hidden="true">↗</span></a>
     </div>
