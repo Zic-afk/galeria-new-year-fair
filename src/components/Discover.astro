@@ -1,0 +1,84 @@
+---
+import { photos } from '../data';
+import { sitePath } from '../utils/site-path';
+import Image from './Image.astro';
+
+// Editorial directions based on actual photographs, not vendor records.
+// Search links use the existing catalogue's q parameter.
+const directions = [
+  {
+    title: 'Ёлочные игрушки',
+    query: 'ёлочные игрушки',
+    image: '02-02-ornaments',
+    alt: 'Стеклянные фигурки и ёлочные украшения',
+  },
+  {
+    title: 'Сладкие подарки',
+    query: 'шоколад',
+    image: '03-03-chocolate',
+    alt: 'Подарочные коробки конфет',
+  },
+  {
+    title: 'Сувениры',
+    query: 'сувениры',
+    image: '04-04-souvenirs',
+    alt: 'Открытки, сувениры и праздничные подарки',
+  },
+  {
+    title: 'Зимние аксессуары',
+    query: 'аксессуары',
+    image: '05-05-winter-accessories',
+    alt: 'Вязаные шапки и тёплые шарфы',
+  },
+  {
+    title: 'Для дома',
+    query: 'ароматы',
+    image: '06-06-home-fragrance',
+    alt: 'Аромадиффузоры и декоративные композиции',
+  },
+];
+---
+
+<section
+  class="section wrap discovery"
+  id="categories"
+  aria-labelledby="categories-title"
+>
+  <div class="section-head editorial-head">
+    <h2 id="categories-title">Что найти на ярмарке</h2>
+    <a class="text-link" href={sitePath('/catalog/')}
+      >Весь каталог <span class="arrow" aria-hidden="true"></span></a
+    >
+  </div>
+  <div class="category-grid">
+    {
+      directions.map(({ title, query, image, alt }) => {
+        const photo = photos.find(({ path }) => path.includes(image));
+        return (
+          <a
+            class="category-tile"
+            href={sitePath('/catalog/?' + new URLSearchParams({ q: query }))}
+          >
+            <div class="category-image">
+              <Image
+                path={photo?.path}
+                alt={alt}
+                sizes={
+                  image === '02-02-ornaments'
+                    ? '(max-width: 900px) 92vw, 64vw'
+                    : '(max-width: 640px) 92vw, (max-width: 900px) 45vw, 31vw'
+                }
+              />
+            </div>
+            <div class="category-caption">
+              <h3>{title}</h3>
+              <span class="category-arrow" aria-hidden="true">
+                <span class="arrow" />
+              </span>
+            </div>
+          </a>
+        );
+      })
+    }
+  </div>
+</section>

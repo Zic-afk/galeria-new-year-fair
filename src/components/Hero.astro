@@ -5,34 +5,35 @@ import { sitePath } from '../utils/site-path';
 import Image from './Image.astro';
 const cover = photos.find(({ path }) => media(path));
 ---
-<section class="hero wrap" aria-labelledby="hero-title">
-  <div class="poster">
-    <h1 id="hero-title"><span>Новогодняя</span> <span>ярмарка Галереи</span></h1>
-    <div class="poster-info">
-      <div class="poster-address">
-        <p>{fair.city}</p>
-        <a href={sitePath('/#directions')}>{fair.address}</a>
+
+<section class="hero" aria-labelledby="hero-title">
+  {
+    cover && (
+      <div class="hero-photo">
+        <Image {...cover} eager sizes="100vw" />
       </div>
-      <p class="poster-description">{fair.description}</p>
+    )
+  }
+  <div class="hero-content wrap">
+    <p class="hero-location">{fair.city} · {fair.venue}</p>
+    <h1 id="hero-title">Новогодняя<br />ярмарка Галереи</h1>
+    <p class="hero-description">{fair.description}</p>
+    <div class="hero-actions">
+      <a class="button button-light" href={sitePath('/#search')}
+        >Найти подарок <span class="arrow" aria-hidden="true"></span></a
+      >
+      <a class="button button-glass" href={sitePath('/map/')}
+        >Карта ярмарки <span class="arrow" aria-hidden="true"></span></a
+      >
     </div>
-    {(fair.dates || fair.hours || fair.floor) && <ul class="poster-details">
-      {[fair.dates, fair.hours, fair.floor].filter(Boolean).map((text) => <li>{text}</li>)}
-    </ul>}
+    <ul class="hero-details">
+      <li>{points.length} торговые точки</li>
+      <li>{fair.address}</li>
+      {
+        [fair.dates, fair.hours, fair.floor]
+          .filter(Boolean)
+          .map((text) => <li>{text}</li>)
+      }
+    </ul>
   </div>
-  <div class="poster-links">
-    <a class="poster-link" href={sitePath('/#catalog')}>
-      <span><strong>Каталог ярмарки</strong><small>Найти продавца или товар</small></span>
-      <span class="arrow arrow-down" aria-hidden="true"></span>
-    </a>
-    <a class="poster-link poster-link-map" href={sitePath('/map/')}>
-      <span><strong>Карта ярмарки</strong><small>{points.length} торговые точки</small></span>
-      <span class="arrow" aria-hidden="true"></span>
-    </a>
-  </div>
-  {cover && (
-    <figure class="poster-photo">
-      <div class="poster-image"><Image {...cover} eager sizes="(max-width: 760px) 95vw, 1180px" /></div>
-      <figcaption>{cover.alt}</figcaption>
-    </figure>
-  )}
 </section>
