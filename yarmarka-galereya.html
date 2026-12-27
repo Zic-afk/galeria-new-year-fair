@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Новогодняя ярмарка в ТЦ «Галерея», Санкт-Петербург</title>
+<meta name="description" content="Подарки, ёлочные игрушки и угощения на новогодней ярмарке в ТЦ «Галерея», Лиговский пр., 30А.">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Golos+Text:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--snow:#eef3f8;--ink:#13294b;--berry:#b01e45;--gold:#e8b84a;--card:#fff}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--snow);color:var(--ink);font:17px/1.55 'Golos Text',Arial,sans-serif}
+h1,h2{font-family:Unbounded,Arial,sans-serif;line-height:1.15}
+h1{font-size:clamp(30px,6vw,62px);margin:0 0 16px;max-width:15ch}
+nav,section,footer,.hero>div{max-width:1040px;margin:auto;padding:16px 20px}
+nav{display:flex;gap:18px;flex-wrap:wrap}a{color:inherit}
+section{padding-top:48px}
+.hero{background:var(--ink);color:#fff;padding:48px 0 56px;border-bottom:8px dotted var(--gold)}
+.btn{display:inline-block;background:var(--berry);color:#fff;padding:12px 20px;border:0;border-radius:6px;text-decoration:none;font:600 16px 'Golos Text',Arial;cursor:pointer}
+.plan{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;border:3px solid var(--ink);padding:12px}
+.plan button{min-height:90px;border:0;border-top:10px solid var(--berry);background:var(--card);color:var(--ink);font:600 15px 'Golos Text',Arial;cursor:pointer}
+.plan button[aria-pressed=true]{background:var(--gold)}
+.aisle{grid-column:1/-1;text-align:center;padding:10px;border-block:2px dashed var(--ink)}
+.info{display:flex;gap:20px;flex-wrap:wrap;margin-top:16px}
+.info img,.gallery img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px;background:#c9d6e6}
+.info img{max-width:320px}
+.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+input{width:100%;max-width:360px;padding:12px;font:inherit;border:2px solid var(--ink);border-radius:6px}
+table{width:100%;border-collapse:collapse;margin-top:12px;background:var(--card)}
+td,th{padding:10px;text-align:left;border-bottom:1px solid #d5deea}td:last-child{white-space:nowrap}
+#map,#map iframe{width:100%;height:420px;border:0}
+#cookie{position:fixed;left:12px;right:12px;bottom:12px;background:var(--card);border:2px solid var(--ink);border-radius:8px;padding:12px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+#cookie[hidden]{display:none}
+@media(max-width:600px){.plan{grid-template-columns:repeat(2,1fr)}}
+.scroll{overflow-x:auto;background:var(--card);border:2px solid var(--ink);border-radius:8px;margin-top:12px}
+#map74{display:block;width:100%;min-width:900px}
+#map74 text{font:600 11px 'Golos Text',Arial;text-anchor:middle;dominant-baseline:central;pointer-events:none;fill:var(--ink)}
+#map74 .pt{cursor:pointer}#map74 circle{fill:var(--snow);stroke:var(--berry);stroke-width:2}
+#map74 .on circle,#map74 .pt:focus circle{fill:var(--gold)}
+</style>
+</head>
+<body>
+<header class="hero"><div>
+<h1>Новогодняя ярмарка в «Галерее»</h1>
+<p>Подарки, игрушки на ёлку и горячие угощения. Санкт-Петербург, Лиговский пр., 30А, рядом с метро «Площадь Восстания».</p>
+<p><b>[Даты проведения] · [Часы работы] · [Этаж и зона]</b></p>
+<a class="btn" href="#plan">Найти точку</a>
+</div></header>
+<nav><a href="#plan">Схема</a><a href="#price">Цены</a><a href="#photos">Фото</a><a href="#where">Как добраться</a></nav>
+
+<section id="plan"><h2>Схема ярмарки: 74 точки</h2>
+<p>Нажмите на номер. Вход с Лиговского проспекта слева.</p>
+<input id="num" type="number" min="1" max="74" placeholder="Номер точки" aria-label="Номер точки">
+<div class="scroll"><svg id="map74" viewBox="20 110 1250 320" aria-label="План ярмарки"></svg></div>
+<div class="info" id="info" aria-live="polite"></div></section>
+
+<section id="price"><h2>Товары и цены</h2>
+<input id="q" type="search" placeholder="Найти товар, например «варежки»" aria-label="Поиск товара">
+<table><thead><tr><th>Товар</th><th>Точка</th><th>Цена</th></tr></thead><tbody id="rows"></tbody></table></section>
+
+<section id="photos"><h2>Фото с ярмарки</h2><div class="gallery" id="gallery"></div></section>
+
+<section id="where"><h2>Как добраться</h2>
+<p>ТЦ «Галерея», Лиговский пр., 30А. <a data-goal="route" href="https://yandex.ru/maps/?rtext=~59.9275,30.3604" target="_blank" rel="noopener">Построить маршрут</a></p>
+<div id="map"></div></section>
+
+<footer><p>Организатор: [название, ИНН]. Телефон: <a data-goal="phone" href="tel:+70000000000">+7 (000) 000-00-00</a>. Цены ориентировочные, не являются офертой.</p></footer>
+
+<div id="cookie" hidden><span>Мы используем cookie и Яндекс Метрику. <a href="/privacy.html">Политика конфиденциальности</a></span><button class="btn" id="ok">Принять</button></div>
+
+<script>
+// === НАСТРОЙКИ: замените на свои ===
+const METRIKA_ID = 0;          // номер счётчика Метрики
+const MAP_KEY = '';            // ключ API Яндекс Карт
+const SITE = 'https://example.ru';
+
+// ТОЧКИ: заполните по образцу. Номер: [название, категория, [[товар, цена]]]
+// Фото точки: photo/НОМЕР.jpg
+const DATA = {
+ // 1: ['Название продавца','Сувениры',[['Магнит',250],['Открытка',100]]],
+};
+
+const $ = id => document.getElementById(id);
+const goal = name => window.ym && METRIKA_ID && ym(METRIKA_ID,'reachGoal',name);
+const img = (src,alt) => `<img src="${src}" alt="${alt}" loading="lazy">`;
+
+const P='333,196 388,165 410,164 390,214 415,214 452,161 478,158 460,210 482,209 535,178 735,177 792,159 817,160 788,208 810,210 856,163 885,166 854,214 877,215 939,196 188,277 251,251 287,251 251,303 287,303 348,283 379,283 438,250 471,250 438,303 471,303 521,251 554,251 521,302 554,302 616,283 654,283 714,251 746,250 714,302 746,302 797,250 830,250 796,301 830,301 891,283 922,283 985,251 1020,251 986,302 1021,302 1081,276 327,357 390,337 424,340 386,387 423,391 486,373 516,376 576,351 609,350 577,401 609,401 658,351 692,350 660,401 694,401 755,375 783,376 844,348 877,338 850,390 886,385 942,357'.split(' ').map(s=>s.split(',').map(Number));
+const esc = s => String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const box=(x,y,w,hh)=>`<rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="4" fill="none" stroke="#8a9bb5"/>`;
+let svg=[[345,170,180,40],[746,170,185,40],[198,259,140,36],[388,259,218,36],[663,259,218,36],[932,259,140,36],[338,346,140,38],[526,357,218,40],[793,346,140,38]].map(a=>box(...a)).join('');
+svg+=box(586,135,98,58)+'<text x="635" y="164">Лифт</text><text x="95" y="318">Вход с Лиговского</text><text x="95" y="336">проспекта ➜</text><text x="80" y="272">«Счастье»</text><text x="1200" y="276">Super mango</text>';
+svg+=P.map(([x,y],i)=>`<g class="pt" data-n="${i+1}" tabindex="0" role="button" aria-label="Точка ${i+1}"><circle cx="${x}" cy="${y}" r="11.5"/><text x="${x}" y="${y}">${i+1}</text></g>`).join('');
+$('map74').innerHTML=svg;
+
+function show(n){
+  if(!P[n-1]) return;
+  const [name,cat,goods]=DATA[n]||['Продавец уточняется','Новогодние сувениры, подарки, украшения',[]];
+  $('info').innerHTML=`<img src="photo/${n}.jpg" alt="Точка ${n}" onerror="this.hidden=true"><div><h3>Точка ${n}. ${esc(name)}</h3><p>${esc(cat)}</p><ul>${goods.map(g=>`<li>${esc(g[0])}: ${g[1]} ₽</li>`).join('')}</ul></div>`;
+  document.querySelectorAll('.pt').forEach(e=>e.classList.toggle('on',e.dataset.n==n));
+}
+document.querySelectorAll('.pt').forEach(e=>{
+  e.onclick=()=>{show(+e.dataset.n);goal('stall')};
+  e.onkeydown=k=>{if(k.key==='Enter'||k.key===' '){k.preventDefault();e.onclick()}};
+});
+$('num').oninput=e=>show(+e.target.value);
+show(1);
+
+function price(q=''){
+  q=q.toLowerCase();
+  const rows=Object.entries(DATA).flatMap(([n,d])=>d[2].filter(g=>(g[0]+' '+d[1]).toLowerCase().includes(q)).map(g=>`<tr><td>${esc(g[0])}</td><td>№ ${n}</td><td>${g[1]} ₽</td></tr>`));
+  $('rows').innerHTML=rows.join('')||`<tr><td colspan="3">${q?'Ничего не найдено':'Цены скоро появятся'}</td></tr>`;
+}
+price(); $('q').oninput=e=>price(e.target.value);
+$('gallery').innerHTML=P.slice(0,8).map((p,i)=>`<img src="photo/${i+1}.jpg" alt="Точка ${i+1}" loading="lazy">`).join('');
+document.querySelectorAll('[data-goal]').forEach(a=>a.onclick=()=>goal(a.dataset.goal));
+
+// Яндекс Карта: с ключом метка с фото и ссылкой, без ключа простой виджет
+const POINT=[59.9275,30.3604];
+if(MAP_KEY){
+  const s=document.createElement('script');
+  s.src=`https://api-maps.yandex.ru/2.1/?apikey=${MAP_KEY}&lang=ru_RU`;
+  s.onload=()=>ymaps.ready(()=>{
+    const map=new ymaps.Map('map',{center:POINT,zoom:17});
+    map.geoObjects.add(new ymaps.Placemark(POINT,{
+      hintContent:'Новогодняя ярмарка',
+      balloonContent:`<b>Новогодняя ярмарка в «Галерее»</b><br><img src="photo/1.jpg" width="220" alt=""><br><a href="${SITE}">Сайт ярмарки</a>`
+    },{preset:'islands#redIcon'}));
+  });
+  document.head.append(s);
+} else {
+  $('map').innerHTML='<iframe title="Яндекс Карта" src="https://yandex.ru/map-widget/v1/?ll=30.3604%2C59.9275&z=17&pt=30.3604%2C59.9275"></iframe>';
+}
+
+// Метрика включается после согласия
+function metrika(){
+  if(!METRIKA_ID) return;
+  window.ym=window.ym||function(){(ym.a=ym.a||[]).push(arguments)}; ym.l=Date.now();
+  const s=document.createElement('script'); s.async=true; s.src='https://mc.yandex.ru/metrika/tag.js'; document.head.append(s);
+  ym(METRIKA_ID,'init',{clickmap:true,trackLinks:true,accurateTrackBounce:true,webvisor:true});
+}
+let agreed; try{agreed=localStorage.getItem('cookieOk')}catch(e){}
+if(agreed) metrika(); else $('cookie').hidden=false;
+$('ok').onclick=()=>{try{localStorage.setItem('cookieOk','1')}catch(e){} $('cookie').hidden=true; metrika()};
+</script>
+</body>
+</html>

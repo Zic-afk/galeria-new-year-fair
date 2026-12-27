@@ -1,0 +1,14 @@
+[
+  {
+    "path": "/images/fair/first.webp",
+    "alt": "Первая тестовая фотография"
+  },
+  {
+    "path": "/images/fair/second.webp",
+    "alt": "Вторая тестовая фотография"
+  },
+  {
+    "path": "/images/fair/missing.webp",
+    "alt": "Отсутствующее изображение"
+  }
+]

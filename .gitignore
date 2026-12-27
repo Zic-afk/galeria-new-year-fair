@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+
+# Build
+dist/
+.test-dist/
+.astro/
+
+# Testing
+playwright-report/
+test-results/
+coverage/
+tests/fixtures/public/
+
+# Temporary artifacts
+artifacts/
+audit-full.json
+audit-production.json
+
+# Environment
+.env*
+!.env.example
+
+# Logs
+*.log

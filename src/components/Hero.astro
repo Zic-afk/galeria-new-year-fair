@@ -1,0 +1,31 @@
+---
+import { fair, photos } from '../data';
+import { media } from '../utils/media';
+import Image from './Image.astro';
+const cover = photos.find(({ path }) => media(path));
+---
+<section class="hero" aria-labelledby="hero-title">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <p class="hero-place">{fair.city} <span></span> {fair.venue}</p>
+      <h1 id="hero-title">Новогодняя<br />ярмарка<br /><em>Галереи</em></h1>
+      <p class="hero-description">{fair.description}</p>
+      {(fair.dates || fair.hours || fair.floor) && <ul class="hero-details">
+        {[fair.dates, fair.hours, fair.floor].filter(Boolean).map((text) => <li>{text}</li>)}
+      </ul>}
+      <div class="actions">
+        <a class="button button-gold" href="/catalog/">Смотреть каталог <span aria-hidden="true">↗</span></a>
+        <a class="button button-inverse" href="/map/">Карта ярмарки</a>
+      </div>
+    </div>
+    <div class="hero-art" aria-hidden={cover ? undefined : 'true'}>
+      {cover ? <div class="hero-photo"><Image {...cover} eager /></div> : (
+        <div class="ornament">
+          <i class="orbit orbit-one"></i><i class="orbit orbit-two"></i>
+          <i class="ornament-star"></i><i class="ornament-core"></i>
+          <i class="twinkle twinkle-one"></i><i class="twinkle twinkle-two"></i><i class="twinkle twinkle-three"></i>
+        </div>
+      )}
+    </div>
+  </div>
+</section>

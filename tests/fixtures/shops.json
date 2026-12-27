@@ -1,0 +1,67 @@
+[
+  {
+    "id": 1,
+    "slug": "1",
+    "name": "Ёлка",
+    "category": "souvenirs",
+    "shortDescription": "Фарфоровые изделия",
+    "description": "Тестовые данные для проверки каталога",
+    "images": ["/images/shops/missing.webp"],
+    "products": [
+      {
+        "name": "Ёлочная игрушка",
+        "description": "Стеклянный шар ручной работы",
+        "price": 600,
+        "keywords": ["ёлочные игрушки"]
+      },
+      {
+        "name": "Набор ёлочных игрушек",
+        "keywords": ["ёлочные игрушки"]
+      },
+      {
+        "name": "Открытка",
+        "price": 0
+      }
+    ],
+    "services": ["Упаковка подарков"],
+    "contacts": [
+      {
+        "type": "telegram",
+        "value": "@fixture_test"
+      }
+    ],
+    "keywords": ["керамика"],
+    "published": true
+  },
+  {
+    "id": 17,
+    "slug": "17",
+    "name": "Ёлка и звёзды",
+    "category": "decor",
+    "shortDescription": "Украшения для дома",
+    "description": "Тестовые данные для проверки поиска",
+    "images": [],
+    "products": [
+      {
+        "name": "Варежки",
+        "description": "Связаны из шерсти"
+      }
+    ],
+    "services": [],
+    "keywords": [],
+    "published": true
+  },
+  {
+    "id": 2,
+    "slug": "2",
+    "name": "Черновик",
+    "category": "decor",
+    "shortDescription": "Тест",
+    "description": "Тестовый черновик",
+    "images": [],
+    "products": [],
+    "services": [],
+    "keywords": [],
+    "published": false
+  }
+]

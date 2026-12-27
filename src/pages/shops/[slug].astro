@@ -1,0 +1,47 @@
+---
+import Base from '../../layouts/Base.astro';
+import Gallery from '../../components/Gallery.astro';
+import Image from '../../components/Image.astro';
+import { shops, categoryName } from '../../data';
+import { contactHref } from '../../data/validate';
+import { media } from '../../utils/media';
+
+export function getStaticPaths() {
+  return shops.map((shop) => ({ params: { slug: shop.slug }, props: { shop } }));
+}
+const { shop } = Astro.props;
+const currency = new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB', maximumFractionDigits: 2, minimumFractionDigits: 0 });
+const photos = shop.images.map((path, index) => ({ path, alt: shop.name + ', фотография ' + (index + 1) }));
+---
+<Base title={shop.name + ' | Новогодняя ярмарка Галереи'}>
+  <article class="wrap section shop-page">
+    <a class="text-link back-link" href="/catalog/">← Каталог ярмарки</a>
+    <div class="shop-heading">
+      <div>
+        <p class="shop-meta">Точка № {shop.id} <span>{categoryName(shop.category)}</span></p>
+        <h1 class="page-title">{shop.name}</h1>
+        <p class="lede">{shop.description}</p>
+      </div>
+      <a class="button button-primary" href={'/map/?point=' + shop.id}>Показать на карте <span aria-hidden="true">↗</span></a>
+    </div>
+    <Gallery photos={photos} label={'Фотографии точки № ' + shop.id} />
+    {shop.products.length > 0 && (
+      <section class="shop-section" aria-labelledby="products-title">
+        <h2 id="products-title">Ассортимент</h2>
+        <ul class="product-list">
+          {shop.products.map((product) => (
+            <li>
+              {product.image && media(product.image) && <div class="product-image"><Image path={product.image} alt={product.name} sizes="88px" /></div>}
+              <div><h3>{product.name}</h3>{product.description && <p>{product.description}</p>}</div>
+              {product.price !== undefined && <span class="product-price">{currency.format(product.price)}</span>}
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+    {shop.services.length > 0 && <section class="shop-section"><h2>Услуги</h2><ul class="shop-list">{shop.services.map((service) => <li>{service}</li>)}</ul></section>}
+    {shop.contacts?.length && <section class="shop-section"><h2>Контакты</h2><ul class="shop-list">
+      {shop.contacts.map((contact) => <li><a href={contactHref(contact)} rel={contact.type === 'phone' ? undefined : 'noopener noreferrer'}>{contact.value}</a></li>)}
+    </ul></section>}
+  </article>
+</Base>

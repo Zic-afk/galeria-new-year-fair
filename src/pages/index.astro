@@ -1,0 +1,19 @@
+---
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import Catalog from '../components/Catalog.astro';
+import FairMap from '../components/FairMap.astro';
+import Gallery from '../components/Gallery.astro';
+import Directions from '../components/Directions.astro';
+import { photos } from '../data';
+---
+<Base>
+  <Hero />
+  <Catalog heading="Каталог ярмарки" />
+  <FairMap />
+  <section class="section wrap" id="photos" aria-labelledby="photos-title">
+    <h2 id="photos-title">Фотографии ярмарки</h2>
+    <Gallery photos={photos} label="Фотографии ярмарки" />
+  </section>
+  <Directions />
+</Base>

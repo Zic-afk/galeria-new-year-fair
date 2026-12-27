@@ -1,0 +1,48 @@
+{
+  "name": "galeria-new-year-fair",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "typecheck": "astro check",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "test:lighthouse": "node scripts/lighthouse.mjs",
+    "images:import": "node scripts/import-images.mjs",
+    "test:e2e:edge": "playwright test --config playwright.edge.config.ts"
+  },
+  "dependencies": {
+    "astro": "7.5.3",
+    "fuse.js": "^7.1.0",
+    "sharp": "^0.35.6"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.6",
+    "@eslint/js": "^9.39.0",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^24.0.0",
+    "eslint": "^9.39.0",
+    "eslint-plugin-astro": "^1.5.0",
+    "globals": "^16.5.0",
+    "lighthouse": "13.9.1",
+    "prettier": "^3.7.0",
+    "prettier-plugin-astro": "^0.14.1",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.53.0",
+    "vitest": "5.1.2"
+  },
+  "overrides": {
+    "svgo@4.1.0": {
+      "css-select": "7.0.0",
+      "css-what": "8.1.0"
+    }
+  }
+}

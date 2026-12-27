@@ -1,0 +1,49 @@
+---
+import { categories, categoryName, searchShops, shops } from '../data';
+import Image from './Image.astro';
+interface Props { heading: string; standalone?: boolean }
+const { heading, standalone = false } = Astro.props;
+const Heading = standalone ? 'h1' : 'h2';
+---
+<section class="section wrap" id="catalog" aria-labelledby="catalog-title">
+  <Heading class={standalone ? 'page-title' : undefined} id="catalog-title">{heading}</Heading>
+  <fair-catalog data-shops={JSON.stringify(searchShops)} data-categories={JSON.stringify(categories)}>
+    <form class="catalog-tools" role="search" aria-label="Поиск по каталогу">
+      <label class="search-field">
+        <span>Магазин, товар, услуга или номер точки</span>
+        <span class="input-shell"><span class="magnifier" aria-hidden="true"></span><input type="search" name="q" placeholder="Например, ёлочные игрушки" autocomplete="off" /></span>
+      </label>
+      <label class="filter-field">
+        <span>Категория</span>
+        <select name="category"><option value="">Все категории</option>{categories.map((category) => <option value={category.id}>{category.name}</option>)}</select>
+      </label>
+      <button class="button button-outline" type="reset">Очистить</button>
+    </form>
+    <p class="catalog-status" data-status role="status">{shops.length ? 'Магазинов в каталоге: ' + shops.length : 'Данные о продавцах пока недоступны'}</p>
+    <div class="catalog-empty" data-empty hidden={shops.length > 0}>
+      <div>
+        <h3 data-empty-title>Каталог пока пуст</h3>
+        <p data-empty-text>Расположение всех торговых точек уже доступно на схеме.</p>
+      </div>
+      <a class="button button-outline" data-map-search href="/map/">Открыть карту <span aria-hidden="true">↗</span></a>
+    </div>
+    <div class="shop-grid" data-cards>
+      {shops.map((shop) => (
+        <article class="shop-card" data-shop={shop.id}>
+          <div class="shop-cover"><Image path={shop.images[0]} alt={'Торговая точка «' + shop.name + '»'} /></div>
+          <div class="shop-card-body">
+            <p class="shop-meta">№ {shop.id} <span>{categoryName(shop.category)}</span></p>
+            <h3><a href={'/shops/' + shop.slug + '/'}>{shop.name}</a></h3>
+            <p>{shop.shortDescription}</p>
+            <p data-overview>{[...shop.products.map((product) => product.name), ...shop.services].slice(0, 3).join(' · ')}</p>
+            <ul data-matches class="matches" hidden></ul>
+            <a class="text-link" href={'/map/?point=' + shop.id}>Показать на карте <span aria-hidden="true">↗</span></a>
+          </div>
+        </article>
+      ))}
+    </div>
+  </fair-catalog>
+</section>
+<script>
+  import '../features/catalog';
+</script>

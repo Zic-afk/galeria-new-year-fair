@@ -1,0 +1,28 @@
+---
+import { fair } from '../data';
+const route = new URL('https://yandex.ru/maps/');
+route.searchParams.set('rtext', '~' + fair.latitude + ',' + fair.longitude);
+const location = new URL('https://yandex.ru/map-widget/v1/');
+location.searchParams.set('ll', fair.longitude + ',' + fair.latitude);
+location.searchParams.set('pt', fair.longitude + ',' + fair.latitude + ',pm2rdm');
+location.searchParams.set('z', '16');
+---
+<section class="section wrap directions" id="directions" aria-labelledby="directions-title">
+  <div>
+    <h2 id="directions-title">Как добраться</h2>
+    <address><strong>{fair.venue}</strong><br />{fair.city}, {fair.address}</address>
+    <p>Метро «{fair.metro}»</p>
+    <a class="button button-primary" href={route.href} target="_blank" rel="noopener noreferrer">Построить маршрут <span aria-hidden="true">↗</span></a>
+  </div>
+  <details class="external-map" data-external-map>
+    <summary>Открыть Яндекс Карту</summary>
+    <iframe title="ТРЦ Галерея на Яндекс Картах" data-src={location.href} referrerpolicy="no-referrer" loading="lazy"></iframe>
+  </details>
+</section>
+<script>
+  const map = document.querySelector<HTMLDetailsElement>('[data-external-map]');
+  map?.addEventListener('toggle', () => {
+    const frame = map.querySelector('iframe');
+    if (map.open && frame?.dataset.src && !frame.hasAttribute('src')) frame.src = frame.dataset.src;
+  });
+</script>
