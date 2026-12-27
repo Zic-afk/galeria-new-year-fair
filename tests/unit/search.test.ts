@@ -42,6 +42,14 @@ describe('поиск по каталогу', () => {
       'Упаковка подарков',
     ]);
   });
+  it.each(['украшения для ёлки', 'ёлочние игрушки', 'ёлочные игрушкм'])(
+    'находит оба товара без лишнего продавца по запросу «%s»',
+    (query) => {
+      const results = search(query);
+      expect(results.map(({ shop }) => shop.id)).toEqual([1]);
+      expect(results[0].products).toHaveLength(2);
+    },
+  );
   it('сочетает категории с запросом', () => {
     expect(search('елка', 'decor').map(({ shop }) => shop.id)).toEqual([17]);
     expect(search('17', 'souvenirs')).toEqual([]);

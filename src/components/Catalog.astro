@@ -1,5 +1,6 @@
 ---
 import { categories, categoryName, searchShops, shops } from '../data';
+import { sitePath } from '../utils/site-path';
 import Image from './Image.astro';
 interface Props { heading: string; standalone?: boolean }
 const { heading, standalone = false } = Astro.props;
@@ -25,7 +26,7 @@ const Heading = standalone ? 'h1' : 'h2';
         <h3 data-empty-title>Каталог пока пуст</h3>
         <p data-empty-text>Расположение всех торговых точек уже доступно на схеме.</p>
       </div>
-      <a class="button button-outline" data-map-search href="/map/">Открыть карту <span aria-hidden="true">↗</span></a>
+      <a class="button button-outline" data-map-search href={sitePath('/map/')}>Открыть карту <span aria-hidden="true">↗</span></a>
     </div>
     <div class="shop-grid" data-cards>
       {shops.map((shop) => (
@@ -33,11 +34,11 @@ const Heading = standalone ? 'h1' : 'h2';
           <div class="shop-cover"><Image path={shop.images[0]} alt={'Торговая точка «' + shop.name + '»'} /></div>
           <div class="shop-card-body">
             <p class="shop-meta">№ {shop.id} <span>{categoryName(shop.category)}</span></p>
-            <h3><a href={'/shops/' + shop.slug + '/'}>{shop.name}</a></h3>
+            <h3><a href={sitePath(`/shops/${shop.slug}/`)}>{shop.name}</a></h3>
             <p>{shop.shortDescription}</p>
             <p data-overview>{[...shop.products.map((product) => product.name), ...shop.services].slice(0, 3).join(' · ')}</p>
             <ul data-matches class="matches" hidden></ul>
-            <a class="text-link" href={'/map/?point=' + shop.id}>Показать на карте <span aria-hidden="true">↗</span></a>
+            <a class="text-link" href={sitePath(`/map/?point=${shop.id}`)}>Показать на карте <span aria-hidden="true">↗</span></a>
           </div>
         </article>
       ))}

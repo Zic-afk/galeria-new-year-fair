@@ -5,6 +5,7 @@ import Image from '../../components/Image.astro';
 import { shops, categoryName } from '../../data';
 import { contactHref } from '../../data/validate';
 import { media } from '../../utils/media';
+import { sitePath } from '../../utils/site-path';
 
 export function getStaticPaths() {
   return shops.map((shop) => ({ params: { slug: shop.slug }, props: { shop } }));
@@ -15,14 +16,14 @@ const photos = shop.images.map((path, index) => ({ path, alt: shop.name + ', ф�
 ---
 <Base title={shop.name + ' | Новогодняя ярмарка Галереи'}>
   <article class="wrap section shop-page">
-    <a class="text-link back-link" href="/catalog/">← Каталог ярмарки</a>
+    <a class="text-link back-link" href={sitePath('/catalog/')}>← Каталог ярмарки</a>
     <div class="shop-heading">
       <div>
         <p class="shop-meta">Точка № {shop.id} <span>{categoryName(shop.category)}</span></p>
         <h1 class="page-title">{shop.name}</h1>
         <p class="lede">{shop.description}</p>
       </div>
-      <a class="button button-primary" href={'/map/?point=' + shop.id}>Показать на карте <span aria-hidden="true">↗</span></a>
+      <a class="button button-primary" href={sitePath(`/map/?point=${shop.id}`)}>Показать на карте <span aria-hidden="true">↗</span></a>
     </div>
     <Gallery photos={photos} label={'Фотографии точки № ' + shop.id} />
     {shop.products.length > 0 && (

@@ -1,3 +1,4 @@
+import { sitePath } from '../../utils/site-path';
 import { queryPoint } from '../search/query';
 import type { Category, Shop } from '../../types/fair';
 
@@ -95,8 +96,8 @@ class FairCatalog extends HTMLElement {
           : 'Расположение всех торговых точек уже доступно на схеме.';
       mapLink!.href =
         point !== undefined && point >= 1 && point <= 74
-          ? '/map/?point=' + point
-          : '/map/';
+          ? sitePath(`/map/?point=${point}`)
+          : sitePath('/map/');
     }
 
     const params = new URLSearchParams(location.search);

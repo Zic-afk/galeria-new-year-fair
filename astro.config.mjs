@@ -3,7 +3,13 @@ import { defineConfig } from 'astro/config';
 
 const fixtures = process.env.FAIR_TEST_FIXTURES === '1';
 
+const pagesUrl = process.env.FAIR_PAGES_URL
+  ? new URL(process.env.FAIR_PAGES_URL)
+  : undefined;
+
 export default defineConfig({
+  site: pagesUrl?.origin,
+  base: pagesUrl?.pathname ?? '/',
   trailingSlash: 'always',
   build: { inlineStylesheets: 'never' },
   ...(fixtures

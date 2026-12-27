@@ -8,6 +8,23 @@ export { normalize, queryPoint };
 const normalizeList = (values: string[]) => values.map(normalize);
 const words = (value: string) => value.match(/[\p{L}\p{N}]+/gu) ?? [];
 
+const fuzzyOptions = {
+  threshold: 0.32,
+  ignoreLocation: true,
+  minMatchCharLength: 2,
+};
+
+function matchesPhrase(tokens: string[], field: string) {
+  const fieldWords = words(field);
+  return tokens.every((token) =>
+    fieldWords.some(
+      (word) =>
+        word.startsWith(token) ||
+        (token.length >= 3 && Fuse.match(token, word, fuzzyOptions).isMatch),
+    ),
+  );
+}
+
 interface Entry {
   shop: Shop;
   fields: string[];
@@ -53,11 +70,10 @@ export function createSearch(shops: Shop[], categories: Category[]) {
     })),
   ]);
   const fuse = new Fuse(entries, {
+    ...fuzzyOptions,
     keys: ['fields'],
     includeScore: true,
-    threshold: 0.32,
-    ignoreLocation: true,
-    minMatchCharLength: 2,
+    includeMatches: true,
   });
   const cleanMatch = (shop: Shop): ShopMatch => ({
     shop,
@@ -106,8 +122,15 @@ export function createSearch(shops: Shop[], categories: Category[]) {
           rank(entry, 0.65 + penalty);
       }
       if (term.length >= 3) {
-        for (const { item, score } of fuse.search(term))
+        for (const { item, score, matches } of fuse.search(term)) {
+          // A fuzzy phrase must have evidence for every word in one matching field.
+          if (
+            tokens.length > 1 &&
+            !matches?.some(({ value }) => value && matchesPhrase(tokens, value))
+          )
+            continue;
           rank(item, 1 + penalty + (score ?? 1));
+        }
       }
     }
 

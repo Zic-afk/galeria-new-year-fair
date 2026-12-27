@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
+import { sitePath } from '../utils/site-path';
 ---
 <Base title="Страница не найдена | Новогодняя ярмарка Галереи">
-  <section class="section wrap"><h1 class="page-title">Страница не найдена</h1><a class="button button-primary" href="/">Вернуться на главную</a></section>
+  <section class="section wrap"><h1 class="page-title">Страница не найдена</h1><a class="button button-primary" href={sitePath('/')}>Вернуться на главную</a></section>
 </Base>

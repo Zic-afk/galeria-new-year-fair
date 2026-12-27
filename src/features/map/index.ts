@@ -1,3 +1,4 @@
+import { sitePath } from '../../utils/site-path';
 import { queryPoint } from '../search/query';
 import type { Category, Shop } from '../../types/fair';
 
@@ -66,7 +67,7 @@ class FairMap extends HTMLElement {
         details?.content.textContent?.trim() ||
         'Информация о продавце пока недоступна.';
       link!.hidden = !shop;
-      if (shop) link!.href = '/shops/' + shop.slug + '/';
+      if (shop) link!.href = sitePath(`/shops/${shop.slug}/`);
       else link!.removeAttribute('href');
       status!.textContent = 'Выбрана точка № ' + id;
     }

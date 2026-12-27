@@ -1,6 +1,7 @@
 ---
 import { fair, photos } from '../data';
 import { media } from '../utils/media';
+import { sitePath } from '../utils/site-path';
 import Image from './Image.astro';
 const cover = photos.find(({ path }) => media(path));
 ---
@@ -14,8 +15,8 @@ const cover = photos.find(({ path }) => media(path));
         {[fair.dates, fair.hours, fair.floor].filter(Boolean).map((text) => <li>{text}</li>)}
       </ul>}
       <div class="actions">
-        <a class="button button-gold" href="/catalog/">Смотреть каталог <span aria-hidden="true">↗</span></a>
-        <a class="button button-inverse" href="/map/">Карта ярмарки</a>
+        <a class="button button-gold" href={sitePath('/catalog/')}>Смотреть каталог <span aria-hidden="true">↗</span></a>
+        <a class="button button-inverse" href={sitePath('/map/')}>Карта ярмарки</a>
       </div>
     </div>
     <div class="hero-art" aria-hidden={cover ? undefined : 'true'}>

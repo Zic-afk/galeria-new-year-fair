@@ -32,7 +32,15 @@ npm run test:e2e
 
 Карта сохраняет исходные числа, координаты, контуры островков, лифт и ориентиры. Проверка сверяет их с исходным HTML. Адрес и метро подтверждены сайтом ТРЦ. Для маршрута используется метка здания из Яндекс Карт `59.927563, 30.360613`. Ссылки для сверки — [ТРЦ «Галерея»](https://www.galeria.spb.ru/contacts/) и [Яндекс Карты](https://yandex.com/maps/2/saint-petersburg/house/ligovskiy_prospekt_30/Z0kYdQFgT0QEQFtjfXVzdnllZw%3D%3D/inside/).
 
-## Публикация и измерения
+## GitHub Pages
+
+Адрес сайта для репозитория `Zic-afk/galeria-new-year-fair` — <https://zic-afk.github.io/galeria-new-year-fair/>.
+
+В настройках репозитория выберите **Settings → Pages → Build and deployment → Source → GitHub Actions**. Workflow из `.github/workflows/pages.yml` собирает и публикует сайт при push в `main`. Ручной запуск доступен на вкладке **Actions** через **Run workflow**.
+
+Workflow передаёт адрес Pages в `FAIR_PAGES_URL`. Astro берёт домен из этого адреса, а пути страниц и ресурсов получают префикс репозитория. Локальная сборка и Docker по умолчанию используют корень домена.
+
+## Docker и измерения
 
 ```bash
 docker compose build
@@ -43,4 +51,4 @@ docker compose up -d
 
 Lighthouse проверяет главную, каталог и карту в мобильной и десктопной конфигурациях. Запустите production preview на порту 4321 и выполните `npm run test:lighthouse`. Для проверки Nginx задайте `FAIR_AUDIT_URL=http://127.0.0.1:8080`. JSON-отчёты сохраняются в `artifacts/lighthouse`. Задача завершается с ошибкой, если хотя бы один показатель ниже цели.
 
-GitHub Actions выполняет проверки, сборку контейнера и измерения под Nginx. Workflow не публикует сайт.
+Отдельный workflow CI выполняет проверки, сборку контейнера и измерения под Nginx.
