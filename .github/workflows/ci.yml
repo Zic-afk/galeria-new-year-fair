@@ -47,6 +47,7 @@ jobs:
         run: |
           docker run --rm --entrypoint sh galeria-new-year-fair:ci -ec '
             command -v nginx
+            nginx -t
             test -f /usr/share/nginx/html/index.html
             test -z "$(command -v node || true)"
             test -z "$(command -v npm || true)"
@@ -55,10 +56,38 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - name: Lighthouse под Nginx
+        id: lighthouse
+        shell: bash
+        env:
+          FAIR_AUDIT_URL: http://127.0.0.1:8080
         run: |
           docker run -d --name fair -p 127.0.0.1:8080:80 galeria-new-year-fair:ci
-          curl --retry 5 --retry-connrefused -fsS -o /dev/null http://127.0.0.1:8080/
-          FAIR_AUDIT_URL=http://127.0.0.1:8080 npm run test:lighthouse
+          docker port fair 80/tcp
+
+          for attempt in {1..15}; do
+            state=$(docker inspect --format '{{.State.Status}}' fair)
+            if [[ "$state" != running ]]; then
+              echo "::error::Контейнер fair остановился во время запуска Nginx (состояние: $state)."
+              exit 1
+            fi
+
+            if status=$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' \
+              --noproxy '*' --connect-timeout 2 --max-time 3 "$FAIR_AUDIT_URL/") && [[ "$status" == 200 ]]; then
+              npm run test:lighthouse
+              exit
+            fi
+
+            echo "Nginx ещё не готов (попытка $attempt/15, HTTP $status)."
+            if (( attempt < 15 )); then sleep 1; fi
+          done
+
+          echo "::error::Nginx не вернул HTTP 200 по адресу $FAIR_AUDIT_URL/ за 15 попыток."
+          exit 1
+      - name: Диагностика контейнера Nginx
+        if: ${{ failure() && steps.lighthouse.outcome == 'failure' }}
+        run: |
+          docker logs --timestamps fair || true
+          docker inspect --format 'state={{json .State}} ports={{json .NetworkSettings.Ports}} entrypoint={{json .Config.Entrypoint}} cmd={{json .Config.Cmd}}' fair || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:
