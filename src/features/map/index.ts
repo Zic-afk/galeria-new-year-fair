@@ -23,6 +23,38 @@ class FairMap extends HTMLElement {
       !status
     )
       return;
+    // The full-size plan is below the fold on the home page. Load it shortly
+    // before it is visible; the vector schematic remains usable meanwhile.
+    const background = svg.querySelector<SVGImageElement>('image[data-src]');
+    if (background) {
+      const loadBackground = () => {
+        const source = background.getAttribute('data-src');
+        if (!source) return;
+        background.addEventListener(
+          'load',
+          () => {
+            svg.classList.add('has-map-background');
+          },
+          { once: true },
+        );
+        background.setAttribute('href', source);
+        background.removeAttribute('data-src');
+      };
+      if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            if (entries.some((entry) => entry.isIntersecting)) {
+              observer.disconnect();
+              loadBackground();
+            }
+          },
+          { rootMargin: '400px' },
+        );
+        observer.observe(viewport);
+      } else {
+        loadBackground();
+      }
+    }
     const elements = new Map(
       Array.from(
         this.querySelectorAll<SVGGElement>('[data-point]'),

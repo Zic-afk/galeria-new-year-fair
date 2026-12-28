@@ -82,7 +82,10 @@ const Subheading = standalone ? 'h2' : 'h3';
       aria-describedby="map-help"
     >
       <svg
-        class:list={['floor-plan', { 'has-map-background': background }]}
+        class:list={[
+          'floor-plan',
+          { 'has-map-background': standalone && background },
+        ]}
         viewBox={layout.viewBox}
         aria-label="План ярмарки с нумерацией торговых точек"
       >
@@ -90,7 +93,8 @@ const Subheading = standalone ? 'h2' : 'h3';
           background && (
             <image
               class="map-background"
-              href={background.path}
+              href={standalone ? background.path : undefined}
+              data-src={!standalone ? background.path : undefined}
               x="0"
               y="0"
               width="1280"

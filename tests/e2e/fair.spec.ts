@@ -310,3 +310,19 @@ test('сенсорная карта: касание точки приближа�
     await context.close();
   }
 });
+
+test('главная откладывает загрузку изображения схемы до прокрутки', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('http://127.0.0.1:4321/');
+  const hero = page.locator('.hero-photo img');
+  await expect(hero).toHaveAttribute('srcset', /720w/);
+  const svg = page.locator('#fair-map .floor-plan');
+  const plan = svg.locator('.map-background');
+  await expect(plan).toHaveAttribute('data-src', /plan\.webp$/);
+  expect(await plan.getAttribute('href')).toBeNull();
+  await svg.scrollIntoViewIfNeeded();
+  await expect(plan).toHaveAttribute('href', /plan\.webp$/);
+  await expect(svg).toHaveClass(/has-map-background/);
+});
