@@ -1,6 +1,7 @@
 import { sitePath } from '../../utils/site-path';
 import { queryPoint } from '../search/query';
 import type { Category, Shop } from '../../types/fair';
+import { dailySelection, previewLimit } from './selection';
 
 class FairCatalog extends HTMLElement {
   connectedCallback() {
@@ -8,6 +9,9 @@ class FairCatalog extends HTMLElement {
     const query = this.querySelector<HTMLInputElement>('[name=q]');
     const filter = this.querySelector<HTMLSelectElement>('[name=category]');
     const cards = this.querySelector<HTMLElement>('[data-cards]');
+    const pool = this.querySelector<HTMLTemplateElement>('[data-card-pool]');
+    const more = this.querySelector<HTMLAnchorElement>('[data-catalog-more]');
+    const moreLabel = more?.querySelector('[data-catalog-more-label]');
     const status = this.querySelector<HTMLElement>('[data-status]');
     const empty = this.querySelector<HTMLElement>('[data-empty]');
     const emptyTitle = this.querySelector<HTMLElement>('[data-empty-title]');
@@ -31,10 +35,10 @@ class FairCatalog extends HTMLElement {
     const shops: Shop[] = JSON.parse(this.dataset.shops ?? '[]');
     const categories: Category[] = JSON.parse(this.dataset.categories ?? '[]');
     const shopCards = new Map(
-      Array.from(cards.querySelectorAll<HTMLElement>('[data-shop]'), (card) => [
-        Number(card.dataset.shop),
-        card,
-      ]),
+      [
+        ...cards.querySelectorAll<HTMLElement>('[data-shop]'),
+        ...(pool?.content.querySelectorAll<HTMLElement>('[data-shop]') ?? []),
+      ].map((card) => [Number(card.dataset.shop), card]),
     );
     let search:
       Promise<ReturnType<typeof import('../search').createSearch>> | undefined;
@@ -65,7 +69,13 @@ class FairCatalog extends HTMLElement {
       }
       if (currentVersion !== version) return;
 
-      const orderedCards = results.flatMap(({ shop, products, services }) => {
+      const filtered = Boolean(term || category);
+      const displayed = pool
+        ? filtered
+          ? results.slice(0, previewLimit)
+          : dailySelection(results)
+        : results;
+      const orderedCards = displayed.flatMap(({ shop, products, services }) => {
         const card = shopCards.get(shop.id);
         if (!card) return [];
         const matches = card.querySelector<HTMLElement>('[data-matches]');
@@ -84,14 +94,27 @@ class FairCatalog extends HTMLElement {
         if (overview) overview.hidden = names.length > 0;
         return [card];
       });
-      cards!.replaceChildren(...orderedCards);
+      if (
+        cards!.childElementCount !== orderedCards.length ||
+        orderedCards.some((card, index) => cards!.children[index] !== card)
+      )
+        cards!.replaceChildren(...orderedCards);
+      if (more && moreLabel) {
+        const params = new URLSearchParams();
+        if (term) params.set('q', term);
+        if (category) params.set('category', category);
+        more.href = sitePath('/catalog/' + (filtered ? '?' + params : ''));
+        moreLabel.textContent = filtered
+          ? 'Все результаты (' + results.length + ')'
+          : 'Все магазины';
+        more.hidden = filtered ? results.length <= previewLimit : !shops.length;
+      }
       empty!.hidden = results.length > 0;
-      status!.textContent =
-        term || category
-          ? 'Найдено магазинов: ' + results.length
-          : shops.length
-            ? 'Магазинов в каталоге: ' + shops.length
-            : 'Данные о продавцах пока недоступны';
+      status!.textContent = filtered
+        ? 'Найдено магазинов: ' + results.length
+        : shops.length
+          ? 'Магазинов в каталоге: ' + shops.length
+          : 'Данные о продавцах пока недоступны';
       emptyTitle!.textContent = isMapPoint
         ? 'Точка № ' + point
         : term || category
@@ -137,10 +160,14 @@ class FairCatalog extends HTMLElement {
       event.preventDefault();
       void update();
     });
-    form.addEventListener('reset', () => {
-      queueMicrotask(() => void update());
+    form.addEventListener('reset', (event) => {
+      event.preventDefault();
+      query.value = '';
+      filter.value = '';
+      query.focus();
+      void update();
     });
-    if (query.value || filter.value) void update();
+    if (pool || query.value || filter.value) void update();
   }
 }
 customElements.define('fair-catalog', FairCatalog);

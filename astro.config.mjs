@@ -32,14 +32,23 @@ export default defineConfig({
               const match = id
                 .replaceAll('\\', '/')
                 .match(/\/src\/data\/(shops|categories|photos)\.json$/);
-              if (match)
-                return readFile(
-                  new URL(
-                    './tests/fixtures/' + match[1] + '.json',
-                    import.meta.url,
-                  ),
-                  'utf8',
-                );
+              if (!match) return;
+              const content = await readFile(
+                new URL(
+                  './tests/fixtures/' + match[1] + '.json',
+                  import.meta.url,
+                ),
+                'utf8',
+              );
+              if (match[1] !== 'shops') return content;
+              const previewShops = await readFile(
+                new URL('./tests/fixtures/preview-shops.json', import.meta.url),
+                'utf8',
+              );
+              return JSON.stringify([
+                ...JSON.parse(content),
+                ...JSON.parse(previewShops),
+              ]);
             },
           },
         ]

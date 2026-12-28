@@ -1,0 +1,70 @@
+[
+  {
+    "id": 30,
+    "slug": "30",
+    "name": "Тестовая кондитерская 30",
+    "category": "souvenirs",
+    "shortDescription": "Тестовый ассортимент",
+    "description": "Данные для проверки витрины на главной",
+    "images": [],
+    "products": [
+      {
+        "name": "Леденец, образец 30"
+      }
+    ],
+    "services": [],
+    "keywords": [],
+    "published": true
+  },
+  {
+    "id": 31,
+    "slug": "31",
+    "name": "Тестовая кондитерская 31",
+    "category": "souvenirs",
+    "shortDescription": "Тестовый ассортимент",
+    "description": "Данные для проверки витрины на главной",
+    "images": [],
+    "products": [
+      {
+        "name": "Леденец, образец 31"
+      }
+    ],
+    "services": [],
+    "keywords": [],
+    "published": true
+  },
+  {
+    "id": 32,
+    "slug": "32",
+    "name": "Тестовая кондитерская 32",
+    "category": "souvenirs",
+    "shortDescription": "Тестовый ассортимент",
+    "description": "Данные для проверки витрины на главной",
+    "images": [],
+    "products": [
+      {
+        "name": "Леденец, образец 32"
+      }
+    ],
+    "services": [],
+    "keywords": [],
+    "published": true
+  },
+  {
+    "id": 33,
+    "slug": "33",
+    "name": "Тестовая кондитерская 33",
+    "category": "souvenirs",
+    "shortDescription": "Тестовый ассортимент",
+    "description": "Данные для проверки витрины на главной",
+    "images": [],
+    "products": [
+      {
+        "name": "Леденец"
+      }
+    ],
+    "services": [],
+    "keywords": [],
+    "published": true
+  }
+]

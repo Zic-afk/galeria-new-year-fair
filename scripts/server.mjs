@@ -1,10 +1,12 @@
 import http from 'node:http';
+import { isIP } from 'node:net';
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import {
   readFile,
   writeFile,
   mkdir,
   rename,
+  link,
   cp,
   mkdtemp,
   rm,
@@ -36,6 +38,9 @@ const port = Number(process.env.FAIR_PORT || 8080);
 const host = process.env.FAIR_HOST || '127.0.0.1';
 const origin = new URL(process.env.FAIR_ORIGIN || 'http://127.0.0.1:' + port);
 const secure = origin.protocol === 'https:';
+const trustedProxy = process.env.FAIR_TRUSTED_PROXY || '';
+if (trustedProxy && !isIP(trustedProxy))
+  throw Error('FAIR_TRUSTED_PROXY должен содержать IP-адрес прокси.');
 const password = process.env.FAIR_ADMIN_PASSWORD || '';
 if (password.length < 12)
   throw Error('Укажите FAIR_ADMIN_PASSWORD (не менее 12 символов).');
@@ -73,7 +78,13 @@ const hash = (value) => createHash('sha256').update(value).digest('hex');
 const digest = (value) => createHash('sha256').update(value).digest();
 const passwordHash = digest(password);
 const sessions = new Map();
-let failures = [];
+const failures = new Map();
+const loginWindow = 60000;
+setInterval(() => {
+  const cutoff = Date.now() - loginWindow;
+  for (const [client, attempts] of failures)
+    if (attempts.at(-1) <= cutoff) failures.delete(client);
+}, loginWindow).unref();
 let busy = false;
 let current;
 let previous;
@@ -108,7 +119,7 @@ function inside(base, path) {
     throw Error('Недопустимый путь.');
   return target;
 }
-async function runBuild(candidate) {
+async function runBuild(candidate, uploads) {
   const stage = await mkdtemp(join(buildRoot, 'build-'));
   try {
     const publicDir = join(stage, 'public');
@@ -122,7 +133,7 @@ async function runBuild(candidate) {
         ...shop.images,
         ...shop.products.flatMap((p) => (p.image ? [p.image] : [])),
       ]) {
-        const source = inside(uploadRoot, path.slice(1));
+        const source = uploads.get(path) ?? inside(uploadRoot, path.slice(1));
         if (await fileExists(source)) {
           const destination = inside(publicDir, path.slice(1));
           await mkdir(dirname(destination), { recursive: true });
@@ -166,18 +177,33 @@ async function runBuild(candidate) {
     throw error;
   }
 }
-async function commit(candidate) {
-  const next = await runBuild(checked(candidate));
+async function commit(candidate, uploads = new Map()) {
+  const next = await runBuild(checked(candidate), uploads);
   const temp = join(data, 'state-' + randomBytes(8).toString('hex') + '.tmp');
+  const added = [];
   try {
     await writeFile(temp, JSON.stringify(candidate, null, 2) + '\n', {
       mode: 0o600,
       flag: 'wx',
     });
+    for (const [path, staged] of uploads) {
+      const file = inside(uploadRoot, path.slice(1));
+      await mkdir(dirname(file), { recursive: true });
+      // Link atomically without replacing a photo from a previous successful save.
+      try {
+        await link(staged, file);
+        added.push(file);
+      } catch (error) {
+        if (error.code !== 'EEXIST') throw error;
+      }
+    }
     await rename(temp, statePath);
   } catch (error) {
-    await rm(next.stage, { recursive: true, force: true });
-    await rm(temp, { force: true });
+    await Promise.all([
+      rm(next.stage, { recursive: true, force: true }).catch(console.error),
+      rm(temp, { force: true }).catch(console.error),
+      ...added.map((file) => rm(file, { force: true }).catch(console.error)),
+    ]);
     throw error;
   }
   state = candidate;
@@ -235,7 +261,7 @@ function textList(value) {
     throw bad('До 60 ключевых слов.');
   return [...new Set(value.map((v) => string(v, 100)))];
 }
-async function upload(id, value) {
+async function stageUpload(id, value, stage, uploads) {
   if (
     typeof value !== 'string' ||
     value.length > 11200000 ||
@@ -272,9 +298,11 @@ async function upload(id, value) {
   }
   const path =
     '/images/shops/' + id + '/' + hash(output).slice(0, 32) + '.webp';
-  const file = inside(uploadRoot, path.slice(1));
-  await mkdir(dirname(file), { recursive: true });
-  await writeFile(file, output);
+  if (!uploads.has(path)) {
+    const file = join(stage, path.split('/').at(-1));
+    await writeFile(file, output);
+    uploads.set(path, file);
+  }
   return path;
 }
 async function save(input) {
@@ -326,21 +354,26 @@ async function save(input) {
     published: input.published,
   };
   // Validate text before decoding images.
-  let candidate = checked({
+  const candidate = {
     categories,
     shops: [...state.shops.filter((s) => s.id !== id), shop].sort(
       (a, b) => a.id - b.id,
     ),
-  });
-  for (const image of input.uploads) shop.images.push(await upload(id, image));
-  shop.images = [...new Set(shop.images)];
-  candidate = checked({
-    categories,
-    shops: [...state.shops.filter((s) => s.id !== id), shop].sort(
-      (a, b) => a.id - b.id,
-    ),
-  });
-  await commit(candidate);
+  };
+  checked(candidate);
+  const uploads = new Map();
+  const stage = input.uploads.length
+    ? await mkdtemp(join(uploadRoot, '.pending-'))
+    : undefined;
+  try {
+    for (const image of input.uploads)
+      shop.images.push(await stageUpload(id, image, stage, uploads));
+    shop.images = [...new Set(shop.images)];
+    await commit(candidate, uploads);
+  } finally {
+    if (stage)
+      await rm(stage, { recursive: true, force: true }).catch(console.error);
+  }
 }
 const mime = {
   '.html': 'text/html; charset=utf-8',
@@ -436,17 +469,29 @@ const server = http.createServer(async (req, res) => {
       if (req.method === 'POST' && req.headers.origin !== origin.origin)
         throw bad('Запрос с другого источника запрещён.', 403);
       if (req.method === 'POST' && path === '/admin/api/login') {
-        failures = failures.filter((t) => Date.now() - t < 60000);
-        if (failures.length >= 8)
-          throw bad('Слишком много попыток. Повторите через минуту.', 429);
         const input = await body(req, 4096);
+        const peer = req.socket.remoteAddress;
+        const forwarded = req.headers['x-real-ip'];
+        const client =
+          peer === trustedProxy &&
+          typeof forwarded === 'string' &&
+          isIP(forwarded)
+            ? forwarded
+            : peer;
+        const now = Date.now();
+        const attempts = (failures.get(client) ?? []).filter(
+          (time) => now - time < loginWindow,
+        );
+        if (attempts.length >= 8)
+          throw bad('Слишком много попыток. Повторите через минуту.', 429);
         if (
           typeof input.password !== 'string' ||
           !timingSafeEqual(digest(input.password), passwordHash)
         ) {
-          failures.push(Date.now());
+          failures.set(client, [...attempts, now]);
           throw bad('Неверный пароль.', 401);
         }
+        failures.delete(client);
         for (const [key, expiry] of sessions)
           if (expiry <= Date.now()) sessions.delete(key);
         if (sessions.size >= 100) sessions.delete(sessions.keys().next().value);

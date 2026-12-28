@@ -50,6 +50,24 @@ describe('поиск по каталогу', () => {
       expect(results[0].products).toHaveLength(2);
     },
   );
+  it.each(['ёлочные игрушки', 'ёлочние игрушки', 'ёлочные игрушкм'])(
+    'не объединяет разные позиции продавца по запросу «%s»',
+    (query) => {
+      const unrelatedShop = {
+        ...shops[1],
+        name: 'Праздничная лавка',
+        shortDescription: 'Подарки для всей семьи',
+        description: 'Подарки для всей семьи',
+        keywords: [],
+        products: [{ name: 'Ёлочные гирлянды' }, { name: 'Мягкие игрушки' }],
+        services: ['Ремонт игрушек'],
+      };
+      const find = createSearch([shops[0], unrelatedShop], categories);
+      const results = find(query);
+      expect(results.map(({ shop }) => shop.id)).toEqual([1]);
+      expect(results[0].products).toHaveLength(2);
+    },
+  );
   it('сочетает категории с запросом', () => {
     expect(search('елка', 'decor').map(({ shop }) => shop.id)).toEqual([17]);
     expect(search('17', 'souvenirs')).toEqual([]);

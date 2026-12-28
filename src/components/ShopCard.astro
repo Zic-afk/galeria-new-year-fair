@@ -1,0 +1,61 @@
+---
+import { categoryName } from '../data';
+import { sitePath } from '../utils/site-path';
+import { media } from '../utils/media';
+import type { Shop } from '../types/fair';
+import Image from './Image.astro';
+
+interface Props {
+  shop: Shop;
+  standalone: boolean;
+  featured: boolean;
+}
+const { shop, standalone, featured } = Astro.props;
+const Subheading = standalone ? 'h2' : 'h3';
+const photo = shop.images.find((path) => media(path));
+---
+
+<article
+  class:list={[
+    'shop-card',
+    {
+      'shop-card-no-photo': !photo,
+      'shop-card-featured': featured,
+    },
+  ]}
+  data-shop={shop.id}
+>
+  <p class="shop-index">№ {shop.id}</p>
+  {
+    photo && (
+      <div class="shop-cover">
+        <Image
+          path={photo}
+          alt={'Торговая точка «' + shop.name + '»'}
+          sizes="(max-width: 640px) 92vw, (max-width: 960px) 45vw, 31vw"
+        />
+      </div>
+    )
+  }
+  <div class="shop-card-body">
+    <p class="shop-category">{categoryName(shop.category)}</p>
+    <Subheading class="shop-title">
+      <a href={sitePath(`/shops/${shop.slug}/`)}>{shop.name}</a>
+    </Subheading>
+    <p>{shop.shortDescription}</p>
+    <p data-overview>
+      {
+        [
+          ...shop.products.map((product) => product.name),
+          ...shop.services.filter((service) => service !== shop.name),
+        ]
+          .slice(0, 3)
+          .join(' · ')
+      }
+    </p>
+    <ul data-matches class="matches" hidden></ul>
+  </div>
+  <a class="text-link shop-map-link" href={sitePath(`/map/?point=${shop.id}`)}>
+    Показать на карте <span class="arrow" aria-hidden="true"></span>
+  </a>
+</article>

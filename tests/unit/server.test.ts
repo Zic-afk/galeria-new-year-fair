@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, expect, it } from 'vitest';
 import { spawn, type ChildProcess } from 'node:child_process';
 import { createServer } from 'node:net';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdir, mkdtemp, readdir, rename, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import sharp from 'sharp';
@@ -14,14 +14,24 @@ let cookie = '';
 async function get(path: string) {
   return fetch(origin + path, { headers: { cookie } });
 }
-async function post(path: string, payload: unknown, from = origin) {
+async function post(
+  path: string,
+  payload: unknown,
+  from = origin,
+  headers: Record<string, string> = {},
+) {
   return fetch(origin + path, {
     method: 'POST',
-    headers: { origin: from, cookie, 'content-type': 'application/json' },
+    headers: {
+      origin: from,
+      cookie,
+      'content-type': 'application/json',
+      ...headers,
+    },
     body: JSON.stringify(payload),
   });
 }
-async function boot() {
+async function boot(trustedProxy = '') {
   child = spawn(process.execPath, ['scripts/server.mjs'], {
     env: {
       ...process.env,
@@ -30,6 +40,7 @@ async function boot() {
       FAIR_HOST: '127.0.0.1',
       FAIR_ORIGIN: origin,
       FAIR_ADMIN_PASSWORD: password,
+      FAIR_TRUSTED_PROXY: trustedProxy,
     },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
@@ -115,10 +126,12 @@ it('защищает админку, сохраняет фото и чернов
     (
       await post('/admin/api/save', {
         ...payload,
-        uploads: [Buffer.from('not an image').toString('base64')],
+        uploads: [photo, Buffer.from('not an image').toString('base64')],
       })
     ).status,
   ).toBe(400);
+  const uploads = join(directory, 'uploads');
+  expect(await readdir(uploads)).toEqual([]);
   const draft = await post('/admin/api/save', payload);
   expect(draft.status, await draft.text()).toBe(200);
   state = await (await get('/admin/api/state')).json();
@@ -128,6 +141,37 @@ it('защищает админку, сохраняет фото и чернов
   expect(
     (await get('/admin/media?path=' + encodeURIComponent(path))).status,
   ).toBe(200);
+  const secondPhoto = (
+    await sharp({
+      create: { width: 100, height: 100, channels: 3, background: '#931c32' },
+    })
+      .png()
+      .toBuffer()
+  ).toString('base64');
+  const stateFile = join(directory, 'state.json');
+  const backup = join(directory, 'state.backup');
+  await rename(stateFile, backup);
+  await mkdir(stateFile);
+  try {
+    const failed = await post('/admin/api/save', {
+      ...payload,
+      revision: state.revision,
+      published: true,
+      uploads: [photo, secondPhoto],
+    });
+    expect(failed.status).toBe(500);
+    expect(await readdir(uploads)).toEqual(['images']);
+    expect(await readdir(join(uploads, 'images', 'shops', '20'))).toEqual([
+      path.split('/').at(-1),
+    ]);
+    expect((await (await get('/admin/api/state')).json()).revision).toBe(
+      state.revision,
+    );
+    expect((await get('/shops/20/')).status).toBe(404);
+  } finally {
+    await rm(stateFile, { recursive: true });
+    await rename(backup, stateFile);
+  }
   const publish = await post('/admin/api/save', {
     ...payload,
     revision: state.revision,
@@ -159,3 +203,20 @@ it('защищает админку, сохраняет фото и чернов
   expect((await get(path)).status).toBe(404);
   expect(await (await get('/map/')).text()).toContain('data-point="20"');
 }, 90000);
+
+it('игнорирует адрес из заголовка без доверенного прокси и изолирует лимиты за прокси', async () => {
+  const login = (value: string, address: string) =>
+    post('/admin/api/login', { password: value }, origin, {
+      'X-Real-IP': address,
+    });
+  for (let index = 1; index <= 8; index++)
+    expect((await login('wrong', '192.0.2.' + index)).status).toBe(401);
+  expect((await login(password, '192.0.2.9')).status).toBe(429);
+
+  await stop();
+  await boot('127.0.0.1');
+  for (let index = 0; index < 8; index++)
+    expect((await login('wrong', '192.0.2.1')).status).toBe(401);
+  expect((await login(password, '192.0.2.1')).status).toBe(429);
+  expect((await login(password, '192.0.2.2')).status).toBe(200);
+}, 50000);

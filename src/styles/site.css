@@ -1473,6 +1473,13 @@
     gap: 0.4rem;
     min-height: 2.75rem;
   }
+  .catalog-more {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    margin-block-start: 0.75rem;
+  }
   .catalog-home .catalog-empty {
     border-bottom: 0;
     padding-bottom: 0;

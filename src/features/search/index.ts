@@ -45,7 +45,6 @@ interface Entry {
   keywords: string[];
   product?: Product;
   service?: string;
-  aggregate?: boolean;
 }
 export interface ShopMatch {
   shop: Shop;
@@ -87,20 +86,7 @@ export function createSearch(shops: Shop[], categories: Category[]) {
         keywords: [],
         fields: [phrase(service)],
       }));
-      return [
-        base,
-        ...products,
-        ...services,
-        {
-          shop,
-          aggregate: true,
-          name: base.name,
-          keywords: [],
-          fields: [base, ...products, ...services].flatMap(
-            (entry) => entry.fields,
-          ),
-        },
-      ];
+      return [base, ...products, ...services];
     })
     .map((entry) => ({
       ...entry,
@@ -134,20 +120,18 @@ export function createSearch(shops: Shop[], categories: Category[]) {
       for (const entry of entries) {
         if (!eligible(entry.shop)) continue;
         let score = Infinity;
-        if (!entry.aggregate) {
-          if (entry.name === term)
-            score = entry.product || entry.service ? 0.05 : 0;
-          else if (entry.keywords.includes(term)) score = 0.12;
-          else if ((' ' + entry.name + ' ').includes(' ' + term + ' '))
-            score = 0.25;
-          else if (
-            entry.fields.some((field) =>
-              (' ' + field + ' ').includes(' ' + term + ' '),
-            )
+        if (entry.name === term)
+          score = entry.product || entry.service ? 0.05 : 0;
+        else if (entry.keywords.includes(term)) score = 0.12;
+        else if ((' ' + entry.name + ' ').includes(' ' + term + ' '))
+          score = 0.25;
+        else if (
+          entry.fields.some((field) =>
+            (' ' + field + ' ').includes(' ' + term + ' '),
           )
-            score = 0.4;
-        }
-        // Every meaningful search token must match, even across keyword fields.
+        )
+          score = 0.4;
+        // All tokens must match within the same shop profile, product or service.
         if (score === Infinity && queryTokens.length) {
           const costs = queryTokens.map((token) =>
             Math.min(
@@ -155,20 +139,15 @@ export function createSearch(shops: Shop[], categories: Category[]) {
             ),
           );
           const precise = costs.every((cost) => cost <= 0.25);
-          const oneField =
-            !entry.aggregate &&
-            entry.fields.some((field) =>
-              queryTokens.every((token) =>
-                words(field).some((word) =>
-                  Number.isFinite(tokenScore(token, word)),
-                ),
+          const oneField = entry.fields.some((field) =>
+            queryTokens.every((token) =>
+              words(field).some((word) =>
+                Number.isFinite(tokenScore(token, word)),
               ),
-            );
+            ),
+          );
           if (costs.every(Number.isFinite) && (precise || oneField))
-            score =
-              0.55 +
-              costs.reduce((a, b) => a + b, 0) / costs.length +
-              (entry.aggregate ? 0.35 : 0);
+            score = 0.55 + costs.reduce((a, b) => a + b, 0) / costs.length;
         }
         if (score + penalty < (scores.get(entry) ?? Infinity))
           scores.set(entry, score + penalty);

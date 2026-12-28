@@ -6,6 +6,7 @@ services:
     environment:
       FAIR_ORIGIN: '${FAIR_ORIGIN:?Укажите HTTPS-адрес сайта}'
       FAIR_ADMIN_PASSWORD: '${FAIR_ADMIN_PASSWORD:?Укажите пароль админки}'
+      FAIR_TRUSTED_PROXY: '${FAIR_TRUSTED_PROXY:-}'
     ports:
       - '127.0.0.1:8080:8080'
     volumes:

@@ -58,6 +58,59 @@ test('поиск, фильтрация, товары, услуги и перех
   await expect(page.getByText('Варежки')).toBeVisible();
 });
 
+test('главная показывает до трёх точек и передаёт полный поиск в каталог', async ({
+  page,
+}) => {
+  const day = new Date('2026-12-27T20:59:00Z');
+  await page.clock.setFixedTime(day);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const cards = page.locator('[data-cards] [data-shop]');
+  const ids = () =>
+    cards.evaluateAll((items) =>
+      items.map((item) => item.getAttribute('data-shop')),
+    );
+  await expect(cards).toHaveCount(3);
+  const initial = await ids();
+  await expect(
+    page.getByRole('link', { name: 'Все магазины', exact: true }),
+  ).toHaveAttribute('href', '/catalog/');
+  await page.reload();
+  await expect.poll(ids).toEqual(initial);
+  await page.clock.setFixedTime(new Date('2026-12-27T21:00:00Z'));
+  await page.reload();
+  await expect
+    .poll(async () => (await ids()).filter((id) => !initial.includes(id)))
+    .toHaveLength(3);
+  const today = await ids();
+
+  const search = page.getByRole('searchbox', {
+    name: 'Магазин, товар, услуга или номер точки',
+  });
+  const outsidePreview = ['1', '17', '30', '31', '32', '33'].find(
+    (id) => !today.includes(id),
+  )!;
+  await search.fill(outsidePreview);
+  await expect(cards).toHaveCount(1);
+  await expect(cards.first()).toHaveAttribute('data-shop', outsidePreview);
+  await page.getByRole('button', { name: 'Очистить' }).click();
+  await expect.poll(ids).toEqual(today);
+
+  await search.fill('леденец');
+  await expect(page.locator('fair-catalog').getByRole('status')).toContainText(
+    'Найдено магазинов: 4',
+  );
+  await expect(cards).toHaveCount(3);
+  await expect(cards.first()).toHaveAttribute('data-shop', '33');
+  await expect(cards.first().locator('[data-matches]')).toContainText(
+    'Леденец',
+  );
+  await page.getByRole('link', { name: 'Все результаты (4)' }).click();
+  await expect(page).toHaveURL(/\/catalog\/\?q=/);
+  await expect(search).toHaveValue('леденец');
+  await expect(cards).toHaveCount(4);
+});
+
 test('карта поддерживает выбор, поиск, клавиатуру и масштаб', async ({
   page,
 }) => {
