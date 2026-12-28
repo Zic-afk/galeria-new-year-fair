@@ -63,3 +63,47 @@ describe('поиск по каталогу', () => {
     expect(createSearch([], [])('1')).toEqual([]);
   });
 });
+
+describe('ключевые слова администратора', () => {
+  const keywordShops = [
+    {
+      ...shops[0],
+      id: 20,
+      name: 'Мастерская',
+      shortDescription: 'Ручная работа',
+      description: 'Деревянные изделия',
+      keywords: ['Новогодние игрушки', 'шоколад', 'сувениры'],
+      products: [],
+      services: [],
+    },
+    {
+      ...shops[1],
+      id: 21,
+      name: 'Текстиль',
+      shortDescription: 'Тёплые вещи',
+      description: 'Шапки и шарфы',
+      keywords: ['шапки', 'аксессуары'],
+      products: [],
+      services: [],
+    },
+    { ...shops[0], id: 22, published: false, keywords: ['шоколад'] },
+  ];
+  const find = createSearch(keywordShops, categories);
+  it.each([
+    'ШОКОЛАД',
+    'шоколадом',
+    'шокалад',
+    'новогодние, игрушки',
+    'игрушка',
+    'деревянные сувениры',
+    'сувениры деревянные',
+    'точка № 20',
+  ])('находит ключевое слово или сочетание: %s', (query) => {
+    expect(find(query).map((x) => x.shop.id)).toEqual([20]);
+  });
+  it('не показывает черновики или продавца с частичным совпадением', () => {
+    expect(find('шоколад шапки')).toEqual([]);
+    expect(find('22')).toEqual([]);
+    expect(find('шапки').map((x) => x.shop.id)).toEqual([21]);
+  });
+});

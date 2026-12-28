@@ -8,3 +8,7 @@ test-results
 artifacts
 .env*
 
+
+.fair-data
+
+.fair-builds/

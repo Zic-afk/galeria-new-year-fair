@@ -23,6 +23,38 @@ class FairMap extends HTMLElement {
       !status
     )
       return;
+    // The full-size plan is below the fold on the home page. Load it shortly
+    // before it is visible; the vector schematic remains usable meanwhile.
+    const background = svg.querySelector<SVGImageElement>('image[data-src]');
+    if (background) {
+      const loadBackground = () => {
+        const source = background.getAttribute('data-src');
+        if (!source) return;
+        background.addEventListener(
+          'load',
+          () => {
+            svg.classList.add('has-map-background');
+          },
+          { once: true },
+        );
+        background.setAttribute('href', source);
+        background.removeAttribute('data-src');
+      };
+      if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            if (entries.some((entry) => entry.isIntersecting)) {
+              observer.disconnect();
+              loadBackground();
+            }
+          },
+          { rootMargin: '400px' },
+        );
+        observer.observe(viewport);
+      } else {
+        loadBackground();
+      }
+    }
     const elements = new Map(
       Array.from(
         this.querySelectorAll<SVGGElement>('[data-point]'),
@@ -33,8 +65,7 @@ class FairMap extends HTMLElement {
     const shops = new Map(allShops.map((shop) => [shop.id, shop]));
     const categories: Category[] = JSON.parse(this.dataset.categories ?? '[]');
     let search:
-      | Promise<ReturnType<typeof import('../search').createSearch>>
-      | undefined;
+      Promise<ReturnType<typeof import('../search').createSearch>> | undefined;
     let active: SVGGElement | undefined;
     let zoom = 1;
     let version = 0;
@@ -57,6 +88,14 @@ class FairMap extends HTMLElement {
       active?.setAttribute('aria-pressed', 'false');
       active = marker;
       marker.setAttribute('aria-pressed', 'true');
+      // An overview fits the whole plan. Enlarge on narrow screens so the
+      // selected number and neighbouring points are readable.
+      const narrow = viewport!.clientWidth < 640;
+      const readableScale = Math.min(4, 1050 / viewport!.clientWidth);
+      if (narrow && zoom < readableScale) {
+        scale(readableScale);
+        move = true;
+      }
       if (move) center(marker);
       const shop = shops.get(id);
       title!.textContent = 'Точка № ' + id + (shop ? '. ' + shop.name : '');
@@ -80,9 +119,12 @@ class FairMap extends HTMLElement {
       const oldWidth = svg!.getBoundingClientRect().width;
       const offsetX = viewport!.scrollLeft + x;
       const offsetY = viewport!.scrollTop + y;
-      zoom = Math.min(3, Math.max(1, requested));
+      const maximum = viewport!.clientWidth < 640 ? 4 : 3;
+      zoom = Math.min(maximum, Math.max(1, requested));
       svg!.style.setProperty('--map-scale', String(zoom));
-      const ratio = svg!.getBoundingClientRect().width / oldWidth;
+      const ratio = oldWidth
+        ? svg!.getBoundingClientRect().width / oldWidth
+        : 1;
       viewport!.scrollLeft = offsetX * ratio - x;
       viewport!.scrollTop = offsetY * ratio - y;
     }
@@ -147,7 +189,14 @@ class FairMap extends HTMLElement {
           scale(1);
           viewport.scrollTo(0, 0);
         } else {
-          scale(zoom * (button.dataset.zoom === 'in' ? 1.3 : 1 / 1.3));
+          const increase = button.dataset.zoom === 'in';
+          const firstMobileZoom =
+            increase && zoom === 1 && viewport.clientWidth < 640;
+          scale(
+            firstMobileZoom
+              ? Math.min(4, 1050 / viewport.clientWidth)
+              : zoom * (increase ? 1.3 : 1 / 1.3),
+          );
         }
       });
     }

@@ -1,49 +1,180 @@
 ---
-import { layout, points, shops, categories, categoryName, searchShops } from '../data';
-interface Props { standalone?: boolean }
+import {
+  layout,
+  points,
+  shops,
+  categories,
+  categoryName,
+  searchShops,
+} from '../data';
+import { media } from '../utils/media';
+import { sitePath } from '../utils/site-path';
+const background = media('/images/map/plan.webp');
+// The supplied plan uses the original 1280 × 592 coordinate space.
+interface Props {
+  standalone?: boolean;
+}
 const { standalone = false } = Astro.props;
 const Heading = standalone ? 'h1' : 'h2';
 const Subheading = standalone ? 'h2' : 'h3';
 ---
+
 <section class="section wrap" id="fair-map" aria-labelledby="map-title">
   <div class="section-head">
-    <Heading class={standalone ? 'page-title' : undefined} id="map-title">Карта ярмарки</Heading>
+    <Heading class={standalone ? 'page-title' : undefined} id="map-title"
+      >Карта ярмарки</Heading
+    >
     <p>{points.length} торговые точки</p>
   </div>
-  <fair-map data-shops={JSON.stringify(searchShops)} data-categories={JSON.stringify(categories)}>
+  <fair-map
+    class:list={['fair-map-widget', { 'map-compact': !standalone }]}
+    data-shops={JSON.stringify(searchShops)}
+    data-categories={JSON.stringify(categories)}
+  >
     <div class="map-tools">
-      <form class="map-search" aria-label="Поиск на карте" role="search">
-        <label><span>Поиск на карте</span><input type="search" name="point" placeholder="Номер, магазин или товар" autocomplete="off" /></label>
+      <form
+        class="map-search"
+        aria-label="Поиск на карте"
+        role="search"
+        hidden={!standalone}
+      >
+        <label
+          ><span>Поиск на карте</span><input
+            type="search"
+            name="point"
+            placeholder="Номер, магазин или товар"
+            autocomplete="off"
+            enterkeyhint="search"
+          /></label
+        >
         <button class="button button-outline" type="submit">Найти</button>
       </form>
       <div class="map-zoom" role="group" aria-label="Масштаб карты">
-        <button type="button" class="control" data-zoom="out" aria-label="Уменьшить масштаб">−</button>
-        <button type="button" class="control" data-zoom="in" aria-label="Увеличить масштаб">+</button>
-        <button type="button" class="control reset" data-zoom="reset">Сбросить</button>
+        <button
+          type="button"
+          class="control"
+          data-zoom="out"
+          aria-label="Уменьшить масштаб">−</button
+        >
+        <button
+          type="button"
+          class="control"
+          data-zoom="in"
+          aria-label="Увеличить масштаб">+</button
+        >
+        <button
+          type="button"
+          class="control reset"
+          data-zoom="reset"
+          aria-label="Сбросить масштаб">Вся схема</button
+        >
       </div>
     </div>
-    <p class="map-hint" id="map-help">Выберите точку на схеме. Для перемещения перетащите карту или используйте стрелки.</p>
-    <div class="map-viewport" data-viewport tabindex="0" role="region" aria-label="Интерактивная схема торговых точек" aria-describedby="map-help">
-      <svg class="floor-plan" viewBox={layout.viewBox} aria-label="План ярмарки с нумерацией торговых точек">
-        {layout.islands.map(([x, y, width, height]) => <rect class="map-island" {x} {y} {width} {height} rx="5" />)}
-        <rect class="map-lift" x={layout.lift[0]} y={layout.lift[1]} width={layout.lift[2]} height={layout.lift[3]} rx="5" />
-        {layout.landmarks.map(({ x, y, label }) => <text class="map-landmark" {x} {y}>{label}</text>)}
-        {points.map(({ id, x, y }) => {
-          const shop = shops.find((entry) => entry.id === id);
-          return <g class:list={['map-point', { 'is-published': shop }]} data-point={id} tabindex="0" role="button" aria-label={'Точка ' + id + (shop ? '. ' + shop.name : '')} aria-pressed="false">
-            <circle class="map-hit" cx={x} cy={y} r="13" />
-            <circle class="map-marker" cx={x} cy={y} r="10.5" /><text {x} {y}>{id}</text>
-          </g>;
-        })}
+    <p class="map-hint" id="map-help">
+      Нажмите на точку или увеличьте схему. Для перемещения перетащите карту.
+    </p>
+    <div
+      class="map-viewport"
+      data-viewport
+      tabindex="0"
+      role="region"
+      aria-label="Интерактивная схема торговых точек"
+      aria-describedby="map-help"
+    >
+      <svg
+        class:list={[
+          'floor-plan',
+          { 'has-map-background': standalone && background },
+        ]}
+        viewBox={layout.viewBox}
+        aria-label="План ярмарки с нумерацией торговых точек"
+      >
+        {
+          background && (
+            <image
+              class="map-background"
+              href={standalone ? background.path : undefined}
+              data-src={!standalone ? background.path : undefined}
+              x="0"
+              y="0"
+              width="1280"
+              height="592"
+              aria-hidden="true"
+              preserveAspectRatio="none"
+            />
+          )
+        }
+        <g class="map-layout">
+          {
+            layout.islands.map(([x, y, width, height]) => (
+              <rect class="map-island" {x} {y} {width} {height} rx="5" />
+            ))
+          }
+          <rect
+            class="map-lift"
+            x={layout.lift[0]}
+            y={layout.lift[1]}
+            width={layout.lift[2]}
+            height={layout.lift[3]}
+            rx="5"></rect>
+          {
+            layout.landmarks.map(({ x, y, label }) => (
+              <text class="map-landmark" {x} {y}>
+                {label}
+              </text>
+            ))
+          }
+        </g>
+        {
+          points.map(({ id, x, y }) => {
+            const shop = shops.find((entry) => entry.id === id);
+            return (
+              <g
+                class:list={['map-point', { 'is-published': shop }]}
+                data-point={id}
+                tabindex="0"
+                role="button"
+                aria-label={'Точка ' + id + (shop ? '. ' + shop.name : '')}
+                aria-pressed="false"
+              >
+                <circle class="map-hit" cx={x} cy={y} r="13" />
+                <>
+                  <circle class="map-marker" cx={x} cy={y} r="10.5" />
+                  <text {x} {y}>
+                    {id}
+                  </text>
+                </>
+              </g>
+            );
+          })
+        }
       </svg>
     </div>
     <p class="map-status" role="status" data-map-status></p>
     <div class="map-detail" data-detail>
       <Subheading data-detail-title>Выберите торговую точку</Subheading>
       <p data-detail-copy>Нажмите на номер или воспользуйтесь поиском.</p>
-      <a class="text-link" data-detail-link hidden>Открыть страницу магазина <span aria-hidden="true">↗</span></a>
+      <a class="text-link" data-detail-link hidden
+        >Открыть страницу магазина <span class="arrow" aria-hidden="true"
+        ></span></a
+      >
     </div>
-    {shops.map((shop) => <template data-shop-detail={shop.id}><span>{categoryName(shop.category)}. {shop.shortDescription}</span></template>)}
+    {
+      !standalone && (
+        <a class="text-link map-full-link" href={sitePath('/map/')}>
+          Открыть карту с поиском <span class="arrow" aria-hidden="true" />
+        </a>
+      )
+    }
+    {
+      shops.map((shop) => (
+        <template data-shop-detail={shop.id}>
+          <span>
+            {categoryName(shop.category)}. {shop.shortDescription}
+          </span>
+        </template>
+      ))
+    }
   </fair-map>
 </section>
 <script>

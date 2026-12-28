@@ -1,50 +1,165 @@
 ---
-import { categories, categoryName, searchShops, shops } from '../data';
+import { categories, categoryName, searchShops, shops, points } from '../data';
 import { sitePath } from '../utils/site-path';
+import { normalize } from '../features/search/query';
 import Image from './Image.astro';
-interface Props { heading: string; standalone?: boolean }
+import { media } from '../utils/media';
+interface Props {
+  heading: string;
+  standalone?: boolean;
+}
 const { heading, standalone = false } = Astro.props;
 const Heading = standalone ? 'h1' : 'h2';
 const Subheading = standalone ? 'h2' : 'h3';
+// Prioritize a verified published shop offering gift wrapping, not a guessed point.
+const giftWrap = (shop: (typeof shops)[number]) =>
+  [shop.name, ...shop.services].some((value) =>
+    /упаковк\p{L}*\s+подар(?:к\p{L}*|очн\p{L}*)/u.test(normalize(value)),
+  );
+const order = (a: (typeof shops)[number], b: (typeof shops)[number]) =>
+  Number(giftWrap(b)) - Number(giftWrap(a));
+const orderedShops = [...shops].sort(order);
+const orderedSearch = [...searchShops].sort(order);
+const hasFilters = standalone && categories.length > 1;
 ---
-<section class="section wrap" id="catalog" aria-labelledby="catalog-title">
-  <Heading class={standalone ? 'page-title' : undefined} id="catalog-title">{heading}</Heading>
-  <fair-catalog data-shops={JSON.stringify(searchShops)} data-categories={JSON.stringify(categories)}>
+
+<section
+  class:list={['section wrap', { 'catalog-home': !standalone }]}
+  id="catalog"
+  aria-labelledby="catalog-title"
+>
+  <Heading class={standalone ? 'page-title' : undefined} id="catalog-title"
+    >{heading}</Heading
+  >
+  <fair-catalog
+    data-shops={JSON.stringify(orderedSearch)}
+    data-categories={JSON.stringify(categories)}
+  >
     <form class="catalog-tools" role="search" aria-label="Поиск по каталогу">
       <label class="search-field">
         <span>Магазин, товар, услуга или номер точки</span>
-        <span class="input-shell"><span class="magnifier" aria-hidden="true"></span><input type="search" name="q" placeholder="Например, ёлочные игрушки" autocomplete="off" /></span>
+        <span class="input-shell">
+          <span class="magnifier" aria-hidden="true"></span>
+          <input
+            type="search"
+            name="q"
+            placeholder="Игрушки или номер точки"
+            autocomplete="off"
+            enterkeyhint="search"
+          />
+        </span>
       </label>
-      <label class="filter-field">
+      <button class="button button-primary catalog-submit" type="submit"
+        >Найти</button
+      >
+      <label class="filter-field" hidden={!hasFilters}>
         <span>Категория</span>
-        <select name="category"><option value="">Все категории</option>{categories.map((category) => <option value={category.id}>{category.name}</option>)}</select>
+        <select name="category"
+          ><option value="">Все категории</option>{
+            categories.map((category) => (
+              <option value={category.id}>{category.name}</option>
+            ))
+          }</select
+        >
       </label>
-      <button class="button button-outline" type="reset">Очистить</button>
+      <button class="button button-outline catalog-reset" type="reset" hidden
+        >Очистить</button
+      >
     </form>
-    <p class="catalog-status" data-status role="status">{shops.length ? 'Магазинов в каталоге: ' + shops.length : 'Данные о продавцах пока недоступны'}</p>
+    <p class="catalog-status" data-status role="status">
+      {
+        shops.length
+          ? 'Магазинов в каталоге: ' + shops.length
+          : 'Данные о продавцах пока недоступны'
+      }
+    </p>
     <div class="catalog-empty" data-empty hidden={shops.length > 0}>
       <div>
         <Subheading data-empty-title>Каталог пока пуст</Subheading>
-        <p data-empty-text>Расположение всех торговых точек уже доступно на схеме.</p>
+        <p data-empty-text>
+          Расположение всех торговых точек уже доступно на схеме.
+        </p>
       </div>
-      <a class="button button-outline" data-map-search href={sitePath('/map/')}>Открыть карту <span aria-hidden="true">↗</span></a>
+      <a class="text-link" data-map-search href={sitePath('/map/')}
+        ><span data-map-link-label>Открыть карту</span>
+        <span class="arrow" aria-hidden="true"></span></a
+      >
     </div>
     <div class="shop-grid" data-cards>
-      {shops.map((shop) => (
-        <article class="shop-card" data-shop={shop.id}>
-          <p class="shop-index">№ {shop.id}</p>
-          <div class="shop-cover"><Image path={shop.images[0]} alt={'Торговая точка «' + shop.name + '»'} sizes="(max-width: 720px) 25vw, 196px" /></div>
-          <div class="shop-card-body">
-            <p class="shop-category">{categoryName(shop.category)}</p>
-            <Subheading class="shop-title"><a href={sitePath(`/shops/${shop.slug}/`)}>{shop.name}</a></Subheading>
-            <p>{shop.shortDescription}</p>
-            <p data-overview>{[...shop.products.map((product) => product.name), ...shop.services].slice(0, 3).join(' · ')}</p>
-            <ul data-matches class="matches" hidden></ul>
-          </div>
-          <a class="text-link shop-map-link" href={sitePath(`/map/?point=${shop.id}`)}>Показать на карте <span class="arrow" aria-hidden="true"></span></a>
-        </article>
-      ))}
+      {
+        orderedShops.map((shop) => {
+          const photo = shop.images.find((path) => media(path));
+          return (
+            <article
+              class:list={[
+                'shop-card',
+                {
+                  'shop-card-no-photo': !photo,
+                  'shop-card-featured': giftWrap(shop),
+                },
+              ]}
+              data-shop={shop.id}
+            >
+              <p class="shop-index">№ {shop.id}</p>
+              {photo && (
+                <div class="shop-cover">
+                  <Image
+                    path={photo}
+                    alt={'Торговая точка «' + shop.name + '»'}
+                    sizes="(max-width: 640px) 92vw, (max-width: 960px) 45vw, 31vw"
+                  />
+                </div>
+              )}
+              <div class="shop-card-body">
+                <p class="shop-category">{categoryName(shop.category)}</p>
+                <Subheading class="shop-title">
+                  <a href={sitePath(`/shops/${shop.slug}/`)}>{shop.name}</a>
+                </Subheading>
+                <p>{shop.shortDescription}</p>
+                <p data-overview>
+                  {[
+                    ...shop.products.map((product) => product.name),
+                    ...shop.services.filter((service) => service !== shop.name),
+                  ]
+                    .slice(0, 3)
+                    .join(' · ')}
+                </p>
+                <ul data-matches class="matches" hidden />
+              </div>
+              <a
+                class="text-link shop-map-link"
+                href={sitePath(`/map/?point=${shop.id}`)}
+              >
+                Показать на карте <span class="arrow" aria-hidden="true" />
+              </a>
+            </article>
+          );
+        })
+      }
     </div>
+    {
+      standalone && (
+        <div class="point-directory" data-point-directory>
+          <h2>Все торговые точки</h2>
+          <p>
+            Выберите номер, чтобы увидеть его расположение на карте. Названия и
+            ассортимент появятся после проверки данных.
+          </p>
+          <ul aria-label="Номера торговых точек">
+            {points.map(({ id }) => (
+              <li>
+                <a
+                  href={sitePath(`/map/?point=${id}`)}
+                  aria-label={'Точка № ' + id}
+                >
+                  {id}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )
+    }
   </fair-catalog>
 </section>
 <script>

@@ -11,6 +11,15 @@ class FairGallery extends HTMLElement {
     let active = 0;
     let swipeStart: number | undefined;
     let opener: HTMLButtonElement | undefined;
+    const showAll = this.querySelector<HTMLButtonElement>('[data-show-all]');
+    showAll?.addEventListener('click', () => {
+      const expand = showAll.getAttribute('aria-expanded') !== 'true';
+      for (const frame of frames.slice(5)) frame.hidden = !expand;
+      showAll.setAttribute('aria-expanded', String(expand));
+      showAll.textContent = expand
+        ? 'Свернуть фотографии'
+        : `Все фотографии (${frames.length})`;
+    });
 
     function display(index: number) {
       active = (index + frames.length) % frames.length;

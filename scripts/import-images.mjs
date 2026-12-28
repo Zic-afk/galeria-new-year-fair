@@ -43,11 +43,11 @@ for (const [index, file] of files.entries()) {
   const sourceWidth = ((orientation ?? 1) >= 5 ? height : width) ?? 0;
   if (!sourceWidth)
     throw new Error('Не удалось определить размер: ' + file.name);
-  for (const size of [480, 960].filter((size) => size < sourceWidth)) {
+  for (const size of [480, 720, 960].filter((size) => size < sourceWidth)) {
     await source
       .clone()
       .resize({ width: size, withoutEnlargement: true })
-      .webp({ quality: 82 })
+      .webp({ quality: size === 480 ? 69 : 72, effort: 6 })
       .toFile(resolve(destination, stems[index] + '-' + size + '.webp'));
   }
   const filename = stems[index] + '-w' + Math.min(sourceWidth, 1600) + '.webp';

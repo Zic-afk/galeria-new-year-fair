@@ -2,35 +2,104 @@
 import Image from './Image.astro';
 import { media } from '../utils/media';
 import type { Photo } from '../types/fair';
-interface Props { photos: Photo[]; label: string }
-const { photos, label } = Astro.props;
+interface Props {
+  photos: Photo[];
+  label: string;
+  compact?: boolean;
+}
+const { photos, label, compact = false } = Astro.props;
 const available = photos.filter(({ path }) => media(path));
 ---
+
 <fair-gallery data-label={label}>
-  {available.length ? (
-    <>
-      <div class:list={["photo-grid", { "photo-pair": available.length === 2, "photo-single": available.length === 1 }]}>
-        {available.map((photo, index) => (
-          <button type="button" class="photo-frame" data-photo={index} aria-label={'Открыть фотографию. ' + photo.alt}>
-            <span class="photo-print"><Image {...photo} /></span>
+  {
+    available.length ? (
+      <>
+        <div
+          class:list={[
+            'photo-grid',
+            {
+              'photo-pair': available.length === 2,
+              'photo-single': available.length === 1,
+            },
+          ]}
+        >
+          {available.map((photo, index) => (
+            <button
+              type="button"
+              class="photo-frame"
+              data-photo={index}
+              hidden={compact && index >= 5}
+              aria-label={'Открыть фотографию. ' + photo.alt}
+            >
+              <span class="photo-print">
+                <Image
+                  {...photo}
+                  sizes={
+                    index === 0
+                      ? '(max-width: 640px) 92vw, 46vw'
+                      : '(max-width: 640px) 45vw, 23vw'
+                  }
+                />
+              </span>
+            </button>
+          ))}
+        </div>
+        {compact && available.length > 5 && (
+          <button
+            class="button button-outline gallery-more"
+            type="button"
+            data-show-all
+            aria-expanded="false"
+          >
+            Все фотографии ({available.length})
           </button>
-        ))}
+        )}
+        <dialog aria-label={label}>
+          <div class="gallery-toolbar">
+            <span data-counter role="status" />
+            <button
+              type="button"
+              class="control"
+              data-close
+              autofocus
+              aria-label="Закрыть фотографию"
+            >
+              ×
+            </button>
+          </div>
+          <figure>
+            <>
+              <img data-full alt="" />
+              <figcaption data-caption />
+            </>
+          </figure>
+          <div class="gallery-nav">
+            <button
+              type="button"
+              class="control"
+              data-previous
+              aria-label="Предыдущая фотография"
+            >
+              ←
+            </button>
+            <button
+              type="button"
+              class="control"
+              data-next
+              aria-label="Следующая фотография"
+            >
+              →
+            </button>
+          </div>
+        </dialog>
+      </>
+    ) : (
+      <div class="photo-empty">
+        <p>Фотографии пока недоступны</p>
       </div>
-      <dialog aria-label={label}>
-        <div class="gallery-toolbar">
-          <span data-counter role="status"></span>
-          <button type="button" class="control" data-close autofocus aria-label="Закрыть фотографию">×</button>
-        </div>
-        <figure><img data-full alt="" /><figcaption data-caption></figcaption></figure>
-        <div class="gallery-nav">
-          <button type="button" class="control" data-previous aria-label="Предыдущая фотография">←</button>
-          <button type="button" class="control" data-next aria-label="Следующая фотография">→</button>
-        </div>
-      </dialog>
-    </>
-  ) : (
-    <div class="photo-empty"><p>Фотографии пока недоступны</p></div>
-  )}
+    )
+  }
 </fair-gallery>
 <script>
   import '../features/gallery';

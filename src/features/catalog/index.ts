@@ -13,6 +13,9 @@ class FairCatalog extends HTMLElement {
     const emptyTitle = this.querySelector<HTMLElement>('[data-empty-title]');
     const emptyText = this.querySelector<HTMLElement>('[data-empty-text]');
     const mapLink = this.querySelector<HTMLAnchorElement>('[data-map-search]');
+    const mapLabel = this.querySelector<HTMLElement>('[data-map-link-label]');
+    const reset = this.querySelector<HTMLButtonElement>('[type=reset]');
+    const directory = this.querySelector<HTMLElement>('[data-point-directory]');
     if (
       !form ||
       !query ||
@@ -34,8 +37,7 @@ class FairCatalog extends HTMLElement {
       ]),
     );
     let search:
-      | Promise<ReturnType<typeof import('../search').createSearch>>
-      | undefined;
+      Promise<ReturnType<typeof import('../search').createSearch>> | undefined;
     let version = 0;
 
     async function update() {
@@ -43,6 +45,9 @@ class FairCatalog extends HTMLElement {
       const term = query!.value.trim();
       const category = filter!.value;
       const point = queryPoint(term);
+      const isMapPoint = point !== undefined && point >= 1 && point <= 74;
+      if (reset) reset.hidden = !term && !category;
+      if (directory) directory.hidden = Boolean(term || category);
       let results = shops
         .filter((shop) => !category || shop.category === category)
         .map((shop) => ({
@@ -53,8 +58,7 @@ class FairCatalog extends HTMLElement {
       if (point !== undefined)
         results = results.filter(({ shop }) => shop.id === point);
       else if (term && shops.length) {
-        const engine = import('../search');
-        search ??= engine.then(({ createSearch }) =>
+        search ??= import('../search').then(({ createSearch }) =>
           createSearch(shops, categories),
         );
         results = (await search)(term, category);
@@ -88,22 +92,45 @@ class FairCatalog extends HTMLElement {
           : shops.length
             ? 'Магазинов в каталоге: ' + shops.length
             : 'Данные о продавцах пока недоступны';
-      emptyTitle!.textContent =
-        term || category ? 'Ничего не найдено' : 'Каталог пока пуст';
-      emptyText!.textContent =
-        term || category
-          ? 'Попробуйте изменить запрос или сбросить фильтр.'
+      emptyTitle!.textContent = isMapPoint
+        ? 'Точка № ' + point
+        : term || category
+          ? shops.length
+            ? 'Ничего не найдено'
+            : 'Каталог пополняется'
+          : 'Каталог пока пуст';
+      emptyText!.textContent = isMapPoint
+        ? shops.some((shop) => shop.id === point)
+          ? 'Точка есть на карте. Сбросьте фильтр, чтобы посмотреть данные.'
+          : 'Информация о продавце пока недоступна. Покажем расположение на схеме.'
+        : term || category
+          ? shops.length
+            ? 'Попробуйте изменить запрос или сбросить фильтр.'
+            : 'Поиск по товарам и услугам заработает после наполнения каталога. Сейчас можно найти точку по номеру.'
           : 'Расположение всех торговых точек уже доступно на схеме.';
-      mapLink!.href =
-        point !== undefined && point >= 1 && point <= 74
-          ? sitePath(`/map/?point=${point}`)
-          : sitePath('/map/');
+      mapLink!.href = isMapPoint
+        ? sitePath(`/map/?point=${point}`)
+        : sitePath('/map/');
+      if (mapLabel)
+        mapLabel.textContent = isMapPoint
+          ? 'Показать точку на карте'
+          : 'Открыть карту';
     }
 
     const params = new URLSearchParams(location.search);
     if (params.get('q')) query.value = params.get('q') ?? '';
     if (categories.some(({ id }) => id === params.get('category')))
       filter.value = params.get('category') ?? '';
+    query.addEventListener(
+      'focus',
+      () => {
+        if (shops.length)
+          search ??= import('../search').then(({ createSearch }) =>
+            createSearch(shops, categories),
+          );
+      },
+      { once: true },
+    );
     query.addEventListener('input', () => void update());
     filter.addEventListener('change', () => void update());
     form.addEventListener('submit', (event) => {

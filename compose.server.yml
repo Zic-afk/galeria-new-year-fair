@@ -1,0 +1,15 @@
+services:
+  fair-server:
+    build:
+      context: .
+      dockerfile: Dockerfile.server
+    environment:
+      FAIR_ORIGIN: '${FAIR_ORIGIN:?Укажите HTTPS-адрес сайта}'
+      FAIR_ADMIN_PASSWORD: '${FAIR_ADMIN_PASSWORD:?Укажите пароль админки}'
+    ports:
+      - '127.0.0.1:8080:8080'
+    volumes:
+      - fair-data:/data
+    restart: unless-stopped
+volumes:
+  fair-data:
